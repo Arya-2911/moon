@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ay'da 25 Gün: Kurtuluş Görevi</title>
+    <style>
+        :root {
+            --bg-space: #080b20;
+            --panel-bg: rgba(15, 21, 56, 0.95);
+            --panel-border: #2e3b85;
+            --cyan: #00e5ff;
+            --gold: #ffd166;
+            --coral: #ff5e5b;
+            --mint: #06d6a0;
+            --text-main: #ffffff;
+            --text-muted: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-space);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.3);
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        /* 1. ANA MENÜ EKRANI */
+        #menuScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: radial-gradient(circle at center, rgba(8, 11, 32, 0.25) 0%, rgba(8, 11, 32, 0.84) 100%);
+        }
+
+        .menu-card {
+            max-width: 690px;
+            width: 100%;
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 28px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .badge-pill {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            background: rgba(255, 94, 91, 0.2);
+            border: 1px solid var(--coral);
+            color: #ff9c9a;
+            margin-bottom: 12px;
+        }
+
+        .menu-title {
+            font-size: clamp(28px, 6vw, 48px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #ffd166, #ff5e5b, #00e5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .menu-subtitle {
+            font-size: clamp(16px, 3vw, 22px);
+            color: var(--cyan);
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .menu-desc {
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .grade-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .grade-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .grade-btn {
+            padding: 16px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .grade-btn span.g-num {
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .grade-btn span.g-sub {
+            font-size: 11px;
+            opacity: 0.85;
+            font-weight: 700;
+        }
+
+        .g-9 { background: linear-gradient(180deg, #06d6a0, #049a73); color: #04241b; }
+        .g-10 { background: linear-gradient(180deg, #00e5ff, #009bb0); color: #042126; }
+        .g-11 { background: linear-gradient(180deg, #ffd166, #e09f1f); color: #2b1d00; }
+        .g-12 { background: linear-gradient(180deg, #ff5e5b, #c93634); color: #ffffff; }
+
+        .menu-footer-info {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        /* 2. GİRİŞ ANİMASYONU (CUTSCENE) ARAYÜZÜ */
+        #cutsceneUI {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px;
+        }
+
+        .cutscene-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .rec-badge {
+            background: rgba(15, 21, 56, 0.9);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+
+        .skip-btn {
+            background: #1e2866;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 10px 16px;
+            font-size: 13px;
+        }
+
+        .cutscene-box {
+            max-width: 720px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(11, 16, 44, 0.94);
+            border: 2px solid #354499;
+            border-radius: 22px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .cutscene-tag {
+            font-size: 11px;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .cutscene-text {
+            font-size: clamp(14px, 2.5vw, 18px);
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--gold));
+        }
+
+        /* 3. BİRİNCİ ŞAHIS (FPS) OYUN ARAYÜZÜ & ASTRONOT KASKI */
+        #gameplayUI {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        #helmetRig {
+            position: fixed;
+            inset: -22px;
+            pointer-events: none;
+            z-index: 21;
+            will-change: transform;
+        }
+
+        .helmet-frame {
+            position: absolute;
+            inset: 0;
+            border: 20px solid #12183b;
+            border-radius: 48px;
+            box-shadow:
+                inset 0 0 70px 22px rgba(4, 7, 22, 0.92),
+                inset 0 0 16px 3px rgba(0, 229, 255, 0.3);
+        }
+
+        .helmet-rim {
+            position: absolute;
+            inset: 16px;
+            border: 2px solid rgba(0, 229, 255, 0.25);
+            border-radius: 36px;
+        }
+
+        .helmet-glare {
+            position: absolute;
+            top: 30px;
+            left: 36px;
+            width: 130px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent);
+            transform: rotate(-15deg);
+        }
+
+        @media (max-width: 640px) {
+            #helmetRig { inset: -12px; }
+            .helmet-frame { border-width: 12px; border-radius: 28px; box-shadow: inset 0 0 40px 10px rgba(4, 7, 22, 0.9); }
+            .helmet-rim { inset: 10px; border-radius: 20px; }
+        }
+
+        .hud-wrapper {
+            position: relative;
+            z-index: 30;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 10px 12px 0;
+            pointer-events: auto;
+        }
+
+        .hud-bar {
+            background: rgba(13, 18, 52, 0.93);
+            border: 2px solid #2b377a;
+            border-radius: 20px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (min-width: 768px) {
+            .hud-bar {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .hud-card {
+            background: #182054;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 7px 10px;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .mini-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .mini-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .action-pips {
+            display: flex;
+            gap: 4px;
+            margin-top: 5px;
+        }
+
+        .pip {
+            flex: 1;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.15);
+            transition: all 0.25s ease;
+        }
+
+        .pip.active {
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        .hud-sub-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pill-info {
+            background: rgba(13, 18, 52, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 4px 12px;
+            border-radius: 999px;
+            color: #e2e8f0;
+        }
+
+        .pill-alert {
+            background: rgba(255, 94, 91, 0.22);
+            border: 1px solid rgba(255, 94, 91, 0.65);
+            padding: 4px 12px;
+            border-radius: 999px;
+            color: #ffb3b1;
+        }
+
+        .hotspot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 26;
+            pointer-events: auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.18s ease;
+            color: #fff;
+            font-family: inherit;
+        }
+
+        .hotspot:hover {
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+
+        .hotspot-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            border: 3px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .hotspot-label {
+            margin-top: 6px;
+            background: rgba(11, 16, 46, 0.94);
+            border: 1.5px solid #39489e;
+            border-radius: 12px;
+            padding: 4px 10px;
+            text-align: center;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+        }
+
+        .hotspot-label .hl-title {
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .hotspot-label .hl-sub {
+            font-size: 10px;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
+
+        @keyframes pulseHighlight {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -58%) scale(1.16); }
+        }
+
+        .pulse-attention {
+            animation: pulseHighlight 0.75s ease-in-out 2;
+        }
+
+        .bottom-dock {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            pointer-events: auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: calc(100% - 24px);
+            max-width: 780px;
+        }
+
+        .dock-btn {
+            padding: 9px 13px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            background: rgba(17, 24, 68, 0.94);
+        }
+
+        /* 4. MODALLAR */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(4, 6, 18, 0.84);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-card {
+            background: #121842;
+            border: 2px solid #39489e;
+            border-radius: 24px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            background: var(--coral);
+        }
+
+        .section-step {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 0.6px;
+            margin: 12px 0 8px;
+        }
+
+        .subject-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .subj-tab {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            background: #1a2259;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .subj-tab.active {
+            background: linear-gradient(90deg, var(--cyan), var(--mint));
+            color: #041d24;
+            border-color: transparent;
+        }
+
+        .unit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .unit-item {
+            width: 100%;
+            text-align: left;
+            background: #0b0f2e;
+            border: 1.5px solid #2b3882;
+            border-radius: 14px;
+            padding: 13px 15px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-family: inherit;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .unit-item:hover {
+            background: #172059;
+            border-color: var(--cyan);
+        }
+
+        .unit-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .unit-desc {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .unit-arrow {
+            background: #1c2666;
+            color: var(--cyan);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .question-box {
+            background: #0b0f2e;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.55;
+            margin-bottom: 14px;
+            white-space: pre-line;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 14px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: #1a2259;
+            border: 2px solid #324096;
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #24307a;
+            border-color: var(--cyan);
+        }
+
+        .opt-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #0d1238;
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .opt-correct {
+            background: rgba(6, 214, 160, 0.25) !important;
+            border-color: var(--mint) !important;
+        }
+
+        .opt-wrong {
+            background: rgba(255, 94, 91, 0.25) !important;
+            border-color: var(--coral) !important;
+        }
+
+        .feedback-panel {
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1.5px solid;
+        }
+
+        .fb-ok {
+            background: rgba(6, 214, 160, 0.15);
+            border-color: var(--mint);
+        }
+
+        .fb-err {
+            background: rgba(255, 94, 91, 0.15);
+            border-color: var(--coral);
+        }
+
+        #sleepOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 65;
+            background: #02030a;
+            opacity: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #toastContainer {
+            position: fixed;
+            top: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            pointer-events: none;
+            width: calc(100% - 24px);
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-msg {
+            background: rgba(11, 16, 46, 0.96);
+            border: 2px solid var(--cyan);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #0b0f2e;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- UYKU GEÇİŞ EKRANI -->
+    <div id="sleepOverlay">
+        <div style="font-size: 52px; margin-bottom: 10px;">😴💤</div>
+        <h2 id="sleepTitle" style="font-size: 26px; color: #ffd166; margin-bottom: 6px;">Gün 1 Tamamlandı</h2>
+        <p id="sleepSubtitle" style="font-size: 15px; color: #cbd5e1;">Astronot dinleniyor ve yeni güne hazırlanıyor...</p>
+    </div>
+
+    <!-- BİLDİRİM ALANI -->
+    <div id="toastContainer"></div>
+
+    <!-- 1. ANA MENÜ -->
+    <div id="menuScreen">
+        <div class="menu-card">
+            <div class="badge-pill">🚀 AY GÖREVİ SİMÜLASYONU • GÜNCEL MEB MÜFREDATI (TYMM)</div>
+            <h1 class="menu-title">AY'DA 25 GÜN</h1>
+            <h2 class="menu-subtitle">Kurtuluş Görevi</h2>
+            <p class="menu-desc">
+                İniş sırasında roketin hasar aldı ve Dünya ile iletişimin kesildi! Her gün <strong>5 eylem hakkını</strong> kullanarak önce tamir kılavuzunu çöz, beslen ve <strong>25 gün</strong> içinde roketini onarıp Dünya'ya dön.
+            </p>
+            <div style="font-size: 12px; font-weight: 800; color: #94a3b8; letter-spacing: 0.7px;">
+                GÖREVİ BAŞLATMAK İÇİN SINIF SEVİYENİ SEÇ:
+            </div>
+            <div class="grade-grid">
+                <button class="btn grade-btn g-9" onclick="startMission(9)">
+                    <span class="g-num">9. Sınıf</span>
+                    <span class="g-sub">Maarif Modeli</span>
+                </button>
+                <button class="btn grade-btn g-10" onclick="startMission(10)">
+                    <span class="g-num">10. Sınıf</span>
+                    <span class="g-sub">Maarif Modeli</span>
+                </button>
+                <button class="btn grade-btn g-11" onclick="startMission(11)">
+                    <span class="g-num">11. Sınıf</span>
+                    <span class="g-sub">Maarif Modeli</span>
+                </button>
+                <button class="btn grade-btn g-12" onclick="startMission(12)">
+                    <span class="g-num">12. Sınıf</span>
+                    <span class="g-sub">Güncel YKS</span>
+                </button>
+            </div>
+            <div class="menu-footer-info">
+                <span>🧬 Biyoloji &amp; Kimya: Beslenme</span>
+                <span>📚 Edebiyat, Tarih, Din Kültürü &amp; İngilizce: +1 Tamir Hakkı</span>
+                <span>📐 Mat, Fizik, Geo, Coğ: Roket Tamiri</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. GİRİŞ ANİMASYONU -->
+    <div id="cutsceneUI" class="hidden">
+        <div class="cutscene-top">
+            <div class="rec-badge">🔴 GÖREV KAYDI • <span id="cutsceneGradeBadge">9. SINIF</span></div>
+            <button class="btn skip-btn" onclick="skipCutscene()">Animasyonu Geç ⏭️</button>
+        </div>
+        <div class="cutscene-box">
+            <div id="cutsceneStepTag" class="cutscene-tag">BÖLÜM 1 / 3 • DÜNYA'DAN FIRLATMA</div>
+            <div id="cutsceneSubtitle" class="cutscene-text">
+                Ay keşif görevi için geri sayım tamamlandı. Roket ateşleniyor!
+            </div>
+            <div class="progress-track">
+                <div id="cutsceneProgress" class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. BİRİNCİ ŞAHIS OYUN EKRANI -->
+    <div id="gameplayUI" class="hidden">
+        <div id="helmetRig">
+            <div class="helmet-frame"></div>
+            <div class="helmet-rim"></div>
+            <div class="helmet-glare"></div>
+        </div>
+
+        <div class="hud-wrapper">
+            <div class="hud-bar">
+                <div class="hud-card">
+                    <div class="hud-row">
+                        <span style="color: #94a3b8;">📅 GÖREV GÜNÜ</span>
+                    </div>
+                    <div id="hudDays" style="font-size: 15px; font-weight: 900; color: #ffd166;">Gün 1 / 25</div>
+                </div>
+
+                <div class="hud-card" style="border-color: rgba(0, 229, 255, 0.35);">
+                    <div class="hud-row">
+                        <span style="color: #00e5ff;">⚡ EYLEM HAKKI</span>
+                        <span id="hudActionsText">5 / 5</span>
+                    </div>
+                    <div id="actionPipsContainer" class="action-pips">
+                        <div class="pip active"></div>
+                        <div class="pip active"></div>
+                        <div class="pip active"></div>
+                        <div class="pip active"></div>
+                        <div class="pip active"></div>
+                    </div>
+                </div>
+
+                <div class="hud-card">
+                    <div class="hud-row">
+                        <span style="color: #ff9c9a;">❤️ SAĞLIK</span>
+                        <span id="hudHealthText">%100</span>
+                    </div>
+                    <div class="mini-track">
+                        <div id="hudHealthBar" class="mini-fill" style="width: 100%; background: #ff5e5b;"></div>
+                    </div>
+                </div>
+
+                <div class="hud-card">
+                    <div class="hud-row">
+                        <span style="color: #06d6a0;">🍏 TOKLUK</span>
+                        <span id="hudHungerText">%80</span>
+                    </div>
+                    <div class="mini-track">
+                        <div id="hudHungerBar" class="mini-fill" style="width: 80%; background: #06d6a0;"></div>
+                    </div>
+                </div>
+
+                <div class="hud-card" style="border-color: rgba(255, 209, 102, 0.35);">
+                    <div class="hud-row">
+                        <span style="color: #ffd166;">📘 KILAVUZ</span>
+                        <span id="hudRepairTokens" style="color: #ffd166;">0 Tamir Hakkı</span>
+                    </div>
+                    <div class="mini-track">
+                        <div id="hudManualBar" class="mini-fill" style="width: 0%; background: #ffd166;"></div>
+                    </div>
+                </div>
+
+                <div class="hud-card">
+                    <div class="hud-row">
+                        <span style="color: #38bdf8;">🚀 ROKET</span>
+                        <span id="hudRepairText">%0</span>
+                    </div>
+                    <div class="mini-track">
+                        <div id="hudRepairBar" class="mini-fill" style="width: 0%; background: #38bdf8;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-sub-banner">
+                <div class="pill-alert">⚠️ Dünya ile iletişim kesildi • <span id="hudGradeDisplay">9. Sınıf</span></div>
+                <div class="pill-info">🧑‍🚀 Kafanı çevirmek için fareyi oynat veya ekranı kaydır</div>
+            </div>
+        </div>
+
+        <button id="hotspotFood" class="hotspot" onclick="openActivity('food')">
+            <div class="hotspot-icon" style="background: #06d6a0; color: #04241b;">🥫</div>
+            <div class="hotspot-label" style="border-color: #06d6a0;">
+                <div class="hl-title" style="color: #06d6a0;">Gıda Kasası</div>
+                <div class="hl-sub">Biyoloji &amp; Kimya</div>
+            </div>
+        </button>
+
+        <button id="hotspotRocket" class="hotspot" onclick="openActivity('rocket')">
+            <div id="rocketIconBox" class="hotspot-icon" style="background: #475569; color: #ffffff;">🔒</div>
+            <div id="rocketLabelBox" class="hotspot-label" style="border-color: #ff5e5b;">
+                <div id="rocketHotspotTitle" class="hl-title" style="color: #ff9c9a;">Roket Kilitli (0 Hak)</div>
+                <div class="hl-sub">Mat • Fizik • Geo • Coğ</div>
+            </div>
+        </button>
+
+        <button id="hotspotManual" class="hotspot" onclick="openActivity('manual')">
+            <div class="hotspot-icon" style="background: #ffd166; color: #2b1d00;">📖</div>
+            <div class="hotspot-label" style="border-color: #ffd166;">
+                <div class="hl-title" style="color: #ffd166;">Tamir Kılavuzu</div>
+                <div class="hl-sub">Edebiyat • Tarih • Din • İngilizce</div>
+            </div>
+        </button>
+
+        <div class="bottom-dock">
+            <button class="btn dock-btn" onclick="openActivity('food')">🥫 Beslen</button>
+            <button class="btn dock-btn" onclick="openActivity('manual')">📖 Kılavuz Oku</button>
+            <button class="btn dock-btn" onclick="openActivity('rocket')">🚀 Roketi Tamir Et</button>
+            <button class="btn dock-btn" style="background: #253075;" onclick="triggerSleepSequence(true)">🛌 Uyu / Yeni Gün</button>
+            <button class="btn dock-btn" onclick="toggleAudio()" id="soundBtn">🔊</button>
+        </div>
+    </div>
+
+    <!-- 4. DERS VE ÜNİTE / TEMA SEÇİM MODALI -->
+    <div id="topicSelectModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <div id="topicModalBadge" class="badge-pill" style="margin-bottom: 6px;">İSTASYON SEÇİMİ</div>
+                    <h3 id="topicModalTitle" style="font-size: 20px; font-weight: 900;">Ders ve Tema / Ünite Seç</h3>
+                    <p id="topicModalDesc" style="font-size: 13px; color: #cbd5e1; margin-top: 2px;">
+                        Soru çözmek istediğin dersi ve temayı/üniteyi seç.
+                    </p>
+                </div>
+                <button class="close-btn" onclick="closeTopicModal()">✕</button>
+            </div>
+
+            <div class="section-step">1. Adım: Ders Seçimi</div>
+            <div id="subjectTabsContainer" class="subject-tabs"></div>
+
+            <div class="section-step">2. Adım: Tema / Ünite Başlığı (<span id="topicGradeLabel">9. Sınıf</span> Güncel Müfredatı)</div>
+            <div id="unitListContainer" class="unit-list"></div>
+        </div>
+    </div>
+
+    <!-- 5. SORU ÇÖZME MODALI -->
+    <div id="quizModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+                        <span id="modalSubjectBadge" class="badge-pill" style="margin: 0; background: rgba(0,229,255,0.2); border-color: #00e5ff; color: #00e5ff;">DERS</span>
+                        <span id="modalRewardBadge" class="badge-pill" style="margin: 0; background: rgba(255,209,102,0.18); border-color: #ffd166; color: #ffd166;">ÖDÜL</span>
+                    </div>
+                    <h3 id="modalUnitTitle" style="font-size: 18px; font-weight: 900;">Tema / Ünite Başlığı</h3>
+                </div>
+                <button class="close-btn" onclick="closeQuizModal()">✕</button>
+            </div>
+
+            <div id="questionText" class="question-box">Soru yükleniyor...</div>
+            <div id="optionsContainer" class="options-list"></div>
+
+            <div id="feedbackBox" class="feedback-panel hidden">
+                <div id="feedbackTitle" style="font-weight: 900; font-size: 15px; margin-bottom: 4px;"></div>
+                <div id="feedbackExplanation" style="font-size: 13px; color: #e2e8f0; line-height: 1.45;"></div>
+            </div>
+
+            <div id="modalFooter" class="hidden" style="text-align: right;">
+                <button class="btn" style="padding: 12px 22px; background: linear-gradient(90deg, #00e5ff, #06d6a0); color: #041d24; font-size: 14px;" onclick="closeQuizModal()">
+                    Göreve Devam Et ➜
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. OYUN SONU EKRANI -->
+    <div id="endScreen" class="modal-backdrop hidden">
+        <div class="modal-card" style="text-align: center; max-width: 500px;">
+            <div id="endEmoji" style="font-size: 56px; margin-bottom: 8px;">🚀🌍</div>
+            <h2 id="endTitle" style="font-size: 30px; font-weight: 900; color: #06d6a0; margin-bottom: 8px;">KURTULUŞ BAŞARILI!</h2>
+            <p id="endDescription" style="font-size: 14px; color: #cbd5e1; line-height: 1.5;">
+                Roketini tamir ettin ve Ay'dan başarıyla havalandın!
+            </p>
+            <div class="stats-grid">
+                <div>
+                    <div style="font-size: 11px; color: #94a3b8; font-weight: 700;">Tamamlanan Gün</div>
+                    <div id="statDays" style="font-size: 16px; font-weight: 900; color: #ffd166;">15. Gün</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; color: #94a3b8; font-weight: 700;">Doğru Cevap</div>
+                    <div id="statCorrect" style="font-size: 16px; font-weight: 900; color: #06d6a0;">26 Soru</div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; color: #94a3b8; font-weight: 700;">Son Sağlık</div>
+                    <div id="statHealth" style="font-size: 16px; font-weight: 900; color: #00e5ff;">%90</div>
+                </div>
+            </div>
+            <button class="btn" style="width: 100%; padding: 14px; font-size: 16px; background: linear-gradient(90deg, #ffd166, #ff5e5b, #00e5ff); color: #080b20;" onclick="resetToMenu()">
+                🔄 Ana Menüye Dön
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. WEB AUDIO API SES SENTEZLEYİCİ
+           ========================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) {
+                initAudio();
+                playSound('click');
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(554.37, now + 0.09);
+                    osc.frequency.setValueAtTime(659.25, now + 0.18);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'launch') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(110, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.9);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+                    osc.start(now);
+                    osc.stop(now + 0.95);
+                } else if (type === 'crash') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(45, now + 0.45);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+                    osc.start(now);
+                    osc.stop(now + 0.46);
+                }
+            } catch (e) {}
+        }
+
+        /* ==========================================================================
+           2. GÜNCEL MEB MÜFREDATI (TYMM + 12. SINIF YKS)
+              SIFIR ŞABLON CÜMLE • HER ÜNİTEDE BİRBİRİNDEN FARKLI KALIPLAR
+           ========================================================================== */
+        const CURRICULUM_DATA = {
+            9: {
+                food: {
+                    "Biyoloji": [
+                        { unit: "1. Tema: Yaşam", desc: "Bilimsel yöntem, canlıların ortak özellikleri, sınıflandırma ve biyoçeşitlilik", questions: [] },
+                        { unit: "2. Tema: Organizasyon", desc: "İnorganik ve organik moleküller, enzimler, hücre organizasyonu ve madde geçişleri", questions: [] }
+                    ],
+                    "Kimya": [
+                        { unit: "1. Tema: Etkileşim", desc: "Kimya hayattır, laboratuvar güvenliği, atom teorileri ve periyodik tablo", questions: [] },
+                        { unit: "2. Tema: Çeşitlilik", desc: "Kimyasal türler arası etkileşimler, molekül polarlığı ve maddenin hâlleri", questions: [] },
+                        { unit: "3. Tema: Sürdürülebilirlik", desc: "Nanoparçacıklar, yeşil kimya ve ekolojik sürdürülebilirlik", questions: [] }
+                    ]
+                },
+                manual: {
+                    "Türk Dili ve Edebiyatı": [
+                        { unit: "1. Tema: Sözün İnceliği", desc: "Edebî metinlerde imge, söz sanatları, ses ve ritim unsurları", questions: [] },
+                        { unit: "2. Tema: Anlam Arayışı", desc: "Metin tahlili, ana düşünce, yardımcı düşünceler ve bağlam ilişkisi", questions: [] },
+                        { unit: "3. Tema: Anlamın Yapı Taşları", desc: "Sözcük türleri, ekler, cümle ögeleri ve anlatım biçimleri", questions: [] },
+                        { unit: "4. Tema: Dilin Zenginliği", desc: "Söz varlığı, deyimler, atasözleri, yazım ve noktalama kuralları", questions: [] }
+                    ],
+                    "Tarih": [
+                        { unit: "1. Ünite: Geçmişin İnşa Sürecinde Tarih", desc: "Tarihin doğası, kaynak türleri ve tarihsel bilginin üretim süreci", questions: [] },
+                        { unit: "2. Ünite: Eski Çağ Medeniyetleri", desc: "Tarım Devrimi, İlk Çağ yönetim, hukuk, bilim ve Türklerde konargöçer yaşam", questions: [] },
+                        { unit: "3. Ünite: Orta Çağ Medeniyetleri", desc: "Kitlesel göçler, Orta Çağ devlet yapıları, ticaret yolları ve bilim havzaları", questions: [] }
+                    ],
+                    "Din Kültürü ve Ahlak Bilgisi": [
+                        { unit: "1. Ünite: Allah-İnsan İlişkisi", desc: "İnsanın anlam arayışı, vahiy ve akıl ilişkisi, Allah'ın varlığı ve birliği", questions: [] },
+                        { unit: "2. Ünite: İslam'da İnanç Esasları", desc: "İmanın mahiyeti, tahkiki iman ve Amentü esaslarının hayata yansımaları", questions: [] },
+                        { unit: "3. Ünite: İslam'da İbadetler", desc: "İbadetin kapsamı, namaz, oruç, zekât ve hac ibadetlerinin bireysel-toplumsal yönü", questions: [] },
+                        { unit: "4. Ünite: İslam'da Ahlak İlkeleri", desc: "Hikmet, iffet, şecaat ve adalet erdemleri ile değerler eğitimi", questions: [] }
+                    ],
+                    "İngilizce": [
+                        { unit: "Theme 1: Studying Abroad & Daily Routines", desc: "Simple Present Tense, introducing oneself, countries, nationalities and daily schedules", questions: [] },
+                        { unit: "Theme 2: My Environment & Directions", desc: "Prepositions of place, there is/are, asking for and giving directions", questions: [] },
+                        { unit: "Theme 3: Movies & Free Time Activities", desc: "Expressing likes/dislikes, making invitations, accepting and refusing politely", questions: [] },
+                        { unit: "Theme 4: Human in Nature & Weather", desc: "Can/can't for abilities, natural disasters, weather conditions and survival", questions: [] }
+                    ]
+                },
+                rocket: {
+                    "Matematik": [
+                        { unit: "1. Tema: Sayılar", desc: "Gerçek sayı kümeleri, aralık kavramı, üslü ve köklü ifadeler", questions: [] },
+                        { unit: "2. Tema: Nicelikler ve Değişimler", desc: "Doğrusal fonksiyonlar, mutlak değer, denklem ve eşitsizlikler", questions: [] },
+                        { unit: "3. Tema: Algoritma ve Bilişim", desc: "Mantık bağlaçları, koşullu önermeler ve algoritmik problem çözme", questions: [] },
+                        { unit: "4. Tema: İstatistiksel Araştırma Süreci", desc: "Veri toplama, merkezî eğilim ölçüleri ve grafik yorumlama", questions: [] }
+                    ],
+                    "Fizik": [
+                        { unit: "1. Ünite: Fizik Bilimi ve Kariyer Keşfi", desc: "Fiziğin alt dalları, temel ve türetilmiş nicelikler, bilimsel araştırma merkezleri", questions: [] },
+                        { unit: "2. Ünite: Kuvvet ve Hareket", desc: "Skaler ve vektörel nicelikler, hareket türleri ve Newton'un hareket yasaları", questions: [] },
+                        { unit: "3. Ünite: Akışkanlar", desc: "Katı ve sıvı basıncı, kaldırma kuvveti ve Bernoulli ilkesi", questions: [] },
+                        { unit: "4. Ünite: Enerji", desc: "İç enerji, ısı ve sıcaklık, hâl değişimi ve ısı aktarım yolları", questions: [] }
+                    ],
+                    "Geometri": [
+                        { unit: "4. Tema: Geometrik Şekiller", desc: "Üçgende açı ve kenar ilişkileri, açıortay ve kenarortay özellikleri", questions: [] },
+                        { unit: "5. Tema: Eşlik ve Benzerlik", desc: "Dönüşümler, üçgenlerde eşlik ve benzerlik, Thales, Öklid ve Pisagor bağıntıları", questions: [] }
+                    ],
+                    "Coğrafya": [
+                        { unit: "1. Ünite: Coğrafyanın Doğası", desc: "Coğrafya biliminin konusu, alt dalları ve doğa-insan etkileşimi", questions: [] },
+                        { unit: "2. Ünite: Mekânsal Bilgi Teknolojileri", desc: "Harita okuryazarlığı, ölçek hesaplamaları, CBS ve uzaktan algılama", questions: [] },
+                        { unit: "3. Ünite: Doğal Sistemler ve Süreçler", desc: "Atmosfer, iklim elemanları ve yer şekillerinin oluşum süreçleri", questions: [] },
+                        { unit: "4. Ünite: Beşerî Sistemler ve Süreçler", desc: "Nüfusun dağılışı, yerleşme dokuları ve göç hareketleri", questions: [] }
+                    ]
+                }
+            },
+            10: {
+                food: {
+                    "Biyoloji": [
+                        { unit: "1. Tema: Enerji", desc: "Hücre bölünmeleri, ATP metabolizması, fotosentez ve hücresel solunum temelleri", questions: [] },
+                        { unit: "2. Tema: Ekoloji", desc: "Kalıtım ilkeleri, ekosistem ekolojisi, madde döngüleri ve sürdürülebilirlik", questions: [] }
+                    ],
+                    "Kimya": [
+                        { unit: "1. Tema: Etkileşim", desc: "Kimyasal tepkimeler, mol kavramı, kimyasal hesaplamalar ve gaz yasaları", questions: [] },
+                        { unit: "2. Tema: Çeşitlilik", desc: "Çözeltiler, derişim birimleri, koligatif özellikler ve ayırma teknikleri", questions: [] },
+                        { unit: "3. Tema: Sürdürülebilirlik", desc: "Asitler, bazlar, tuzlar ve çevre dostu kimyasal süreçler", questions: [] }
+                    ]
+                },
+                manual: {
+                    "Türk Dili ve Edebiyatı": [
+                        { unit: "1. Tema: Sözün Ezgisi", desc: "İslamiyet öncesi ve geçiş dönemi Türk edebiyatı, koşuk, sagu ve destan geleneği", questions: [] },
+                        { unit: "2. Tema: Kelimelerin Ritmi", desc: "Halk edebiyatı ve Divan edebiyatı şiir geleneği, nazım biçimleri ve ahenk unsurları", questions: [] },
+                        { unit: "3. Tema: Dünden Bugüne", desc: "Dede Korkut Hikâyeleri, halk hikâyeleri, mesnevi ve geleneksel Türk tiyatrosu", questions: [] },
+                        { unit: "4. Tema: Nesillerin Mirası", desc: "Tarihî metinlerde dil değişimi, cümle türleri ve anlatım bozuklukları", questions: [] }
+                    ],
+                    "Tarih": [
+                        { unit: "1. Ünite: Türkistan'dan Türkiye'ye (1040-1299)", desc: "Büyük Selçuklu, Malazgirt, Türkiye Selçuklu Devleti ve Anadolu'nun Türkleşmesi", questions: [] },
+                        { unit: "2. Ünite: Beylikten Devlete Osmanlı (1299-1453)", desc: "Osmanlı kuruluş stratejisi, iskân ve istimalet politikası, tımar sistemi", questions: [] },
+                        { unit: "3. Ünite: Cihan Devleti Osmanlı (1453-1683)", desc: "İstanbul'un fethi, Kanuni dönemi, Kapıkulu ordusu ve Osmanlı medeniyet kurumları", questions: [] }
+                    ],
+                    "Din Kültürü ve Ahlak Bilgisi": [
+                        { unit: "1. Ünite: İslam'da İnanç ve Kader Anlayışı", desc: "Kader, kaza, irade, sorumluluk, rızık ve tevekkül kavramları", questions: [] },
+                        { unit: "2. Ünite: İslam'da İbadet ve Sosyal Hayat", desc: "İbadetlerin toplumsal dayanışmaya katkısı, infak ve yardımlaşma kültürü", questions: [] },
+                        { unit: "3. Ünite: Hz. Muhammed ve Örneklik", desc: "Hz. Peygamber'in aile hayatı, gençlere yaklaşımı ve merhamet anlayışı", questions: [] },
+                        { unit: "4. Ünite: Ahlaki Tutum ve Davranışlar", desc: "Doğruluk, emanet bilinci ve gıybet, suizan, israf gibi olumsuz tutumlardan kaçınma", questions: [] }
+                    ],
+                    "İngilizce": [
+                        { unit: "Theme 1: School Life & Future Plans", desc: "Simple Present vs. Present Continuous, going to / will for future plans", questions: [] },
+                        { unit: "Theme 2: Legendary Figures & Past Events", desc: "Simple Past vs. Past Continuous Tense, when/while clauses", questions: [] },
+                        { unit: "Theme 3: Traditions & Cultural Heritage", desc: "Used to, comparing past and present habits, cultural festivals", questions: [] },
+                        { unit: "Theme 4: Travel & Experiences", desc: "Present Perfect Tense, ever/never/just/already/yet, booking and travel", questions: [] }
+                    ]
+                },
+                rocket: {
+                    "Matematik": [
+                        { unit: "1. Tema: Sayılar", desc: "Asal çarpanlar, EBOB-EKOK ve bölünebilme kuralları", questions: [] },
+                        { unit: "2. Tema: Nicelikler ve Değişimler", desc: "Karesel, karekök ve rasyonel fonksiyonlar ile ters fonksiyon kavramı", questions: [] },
+                        { unit: "3. Tema: Sayma, Algoritma ve Bilişim", desc: "Permütasyon, kombinasyon, sayma stratejileri ve algoritmik akış", questions: [] },
+                        { unit: "7. Tema: Veriden Olasılığa", desc: "Örnek uzay, koşullu ve deneysel olasılık uygulamaları", questions: [] }
+                    ],
+                    "Fizik": [
+                        { unit: "1. Ünite: Kuvvet ve Hareket", desc: "İvmeli hareket, serbest düşme ve yatay atışın temel kavramsal ilişkileri", questions: [] },
+                        { unit: "2. Ünite: Enerji", desc: "İş, güç, kinetik ve potansiyel enerji dönüşümleri ile mekanik enerjinin korunumu", questions: [] },
+                        { unit: "3. Ünite: Elektrik", desc: "Elektrik akımı, Ohm yasası, dirençlerin bağlanması ve elektriksel güç", questions: [] },
+                        { unit: "4. Ünite: Dalgalar", desc: "Dalgaların temel nicelikleri, yay ve su dalgalarında yansıma-kırılma, rezonans", questions: [] }
+                    ],
+                    "Geometri": [
+                        { unit: "4. Tema: Geometrik Şekiller", desc: "Dik üçgende trigonometrik oranlar, sinüs-kosinüs teoremleri ve üçgende alan", questions: [] },
+                        { unit: "6. Tema: Analitik İnceleme", desc: "Koordinat düzleminde iki nokta arası uzaklık, orta nokta ve doğru denklemleri", questions: [] }
+                    ],
+                    "Coğrafya": [
+                        { unit: "1. Ünite: Doğal Sistemler ve Süreçler", desc: "Levha tektoniği, iç ve dış kuvvetler, kayaç döngüsü ve su varlığı", questions: [] },
+                        { unit: "2. Ünite: Beşerî Sistemler ve Süreçler", desc: "Nüfus piramitleri, demografik dönüşüm ve Türkiye'nin nüfus özellikleri", questions: [] },
+                        { unit: "3. Ünite: Ekonomik Faaliyetler ve Etkileri", desc: "Ekonomik faaliyet kolları ve ülkelerin gelişmişlik düzeyleri", questions: [] },
+                        { unit: "4. Ünite: Afetler ve Sürdürülebilir Çevre", desc: "Doğal afetlerin dağılışı, afet yönetimi ve erken uyarı sistemleri", questions: [] }
+                    ]
+                }
+            },
+            11: {
+                food: {
+                    "Biyoloji": [
+                        { unit: "1. Tema: Tepki", desc: "Bitkilerde hormonlar ve yönelme, duyu reseptörleri, sinir sistemi, kas-iskelet ve bağışıklık", questions: [] },
+                        { unit: "2. Tema: Homeostazi", desc: "Geri bildirim mekanizmaları; endokrin, dolaşım, solunum ve boşaltım sistemlerinin iç denge rolü", questions: [] }
+                    ],
+                    "Kimya": [
+                        { unit: "1. Tema: Etkileşim", desc: "Kimyasal tepkimelerde enerji (entalpi), Hess yasası ve tepkime hızı", questions: [] },
+                        { unit: "2. Tema: Çeşitlilik", desc: "Kimyasal denge, asit-baz dengesi (pH, titrasyon) ve çözünürlük dengesi", questions: [] },
+                        { unit: "3. Tema: Sürdürülebilirlik", desc: "Yeşil hidrojen teknolojisi, nanoteknoloji ürünleri ve mikroplastiklerin önlenmesi", questions: [] }
+                    ]
+                },
+                manual: {
+                    "Türk Dili ve Edebiyatı": [
+                        { unit: "1. Tema: Bir Diyeceğim Var!", desc: "Tanzimat ve Servetifünun döneminde makale, eleştiri ve etkili iletişim metinleri", questions: [] },
+                        { unit: "2. Tema: Kültür Yolculuğu", desc: "Orhun Abideleri, Dîvânu Lugâti't-Türk, gezi yazısı ve kültürel miras metinleri", questions: [] },
+                        { unit: "3. Tema: Yaşamın İzinde", desc: "Biyografi, otobiyografi, tezkire, anı ve mektup türlerinin yapı özellikleri", questions: [] },
+                        { unit: "4. Tema: Hayatın Aynası", desc: "Tanzimat'tan Cumhuriyet'e tiyatro, roman ve küçürek hikâye çözümlemeleri", questions: [] }
+                    ],
+                    "Tarih": [
+                        { unit: "1. Ünite: Değişen Dünyada Osmanlı Devleti (1683-1789)", desc: "Karlofça'dan Küçük Kaynarca'ya diplomasi, Lale Devri ve ıslahat arayışları", questions: [] },
+                        { unit: "2. Ünite: Dönüşüm Sürecinde Osmanlı (1789-1908)", desc: "Fransız İhtilali'nin etkileri, Tanzimat-Islahat fermanları ve Meşrutiyet süreci", questions: [] },
+                        { unit: "3. Ünite: Savaşlar Sarmalında Osmanlı (1908-1918)", desc: "Trablusgarp, Balkan Savaşları ve I. Dünya Savaşı cepheleri", questions: [] }
+                    ],
+                    "Din Kültürü ve Ahlak Bilgisi": [
+                        { unit: "1. Ünite: Dünya ve Ahiret Hayatı", desc: "Varoluşun amacı, ölüm, berzah, ba's, haşir ve mizan kavramları", questions: [] },
+                        { unit: "2. Ünite: Kur'an'a Göre Hz. Muhammed", desc: "Hz. Peygamber'in tebliğ, tebyin, teşri ve temsil görevleri", questions: [] },
+                        { unit: "3. Ünite: İslam Düşüncesinde Yorumlar", desc: "İtikadi ve fıkhi mezheplerin ortaya çıkış nedenleri ve hoşgörü kültürü", questions: [] },
+                        { unit: "4. Ünite: İslam ve Ahlak Bilinci", desc: "İhsan bilinci, toplumsal sorumluluk ve kul hakkı hassasiyeti", questions: [] }
+                    ],
+                    "İngilizce": [
+                        { unit: "Theme 1: Future Jobs & Career Planning", desc: "Future Continuous & Future Perfect Tense, job interviews and skills", questions: [] },
+                        { unit: "Theme 2: Hard Times & Past Perfect", desc: "Past Perfect Tense, expressing regrets with wish clauses", questions: [] },
+                        { unit: "Theme 3: What a Life! & Modals in the Past", desc: "Past modals of deduction and criticism (must have, should have, could have)", questions: [] },
+                        { unit: "Theme 4: Back to the Past & Conditionals", desc: "Third Conditional (If Type 3), unreal past situations and consequences", questions: [] }
+                    ]
+                },
+                rocket: {
+                    "Matematik": [
+                        { unit: "1. Tema: İstatistiksel Araştırma Süreci", desc: "İki nicel değişkenli veriler, serpme diyagramı ve korelasyon yorumu", questions: [] },
+                        { unit: "3. Tema: Nicelikler ve Değişimler (Trigonometri)", desc: "Birim çember, radyan, trigonometrik fonksiyonlar ve denklemler", questions: [] },
+                        { unit: "4. Tema: Nicelikler ve Değişimler (Üstel-Logaritma)", desc: "Üstel fonksiyonlar, logaritmik fonksiyonlar, e sayısı ve logaritmik denklemler", questions: [] }
+                    ],
+                    "Fizik": [
+                        { unit: "1. Ünite: Kuvvet ve Hareket", desc: "Vektörler, bağıl hareket, tork, kütle merkezi ve itme-çizgisel momentum", questions: [] },
+                        { unit: "2. Ünite: Elektrik ve Manyetizma", desc: "Elektriksel kuvvet, elektrik alan, elektriksel potansiyel, sığaçlar ve manyetik alan", questions: [] },
+                        { unit: "3. Ünite: Madde ve Doğası", desc: "Katı ve sıvıların fiziksel özellikleri, yüzey gerilimi ve kılcallık uygulamaları", questions: [] },
+                        { unit: "4. Ünite: Optik", desc: "Işığın yansıması, küresel aynalar, kırılma ve merceklerde görüntü oluşumu", questions: [] }
+                    ],
+                    "Geometri": [
+                        { unit: "2. Tema: Geometrik Şekiller (Dörtgen ve Çokgenler)", desc: "Çokgenler, paralelkenar, eşkenar dörtgen, yamuk, deltoid, dikdörtgen ve kare", questions: [] }
+                    ],
+                    "Coğrafya": [
+                        { unit: "1. Ünite: Doğal Sistemler ve Süreçler", desc: "Biyoçeşitlilik, ekosistemlerin işleyişi, madde döngüleri ve büyük biyomlar", questions: [] },
+                        { unit: "2. Ünite: Beşerî Sistemler ve Süreçler", desc: "Şehirlerin fonksiyonları, küresel etki alanları ve Türkiye'de yerleşme", questions: [] },
+                        { unit: "3. Ünite: Ekonomik Faaliyetler ve Etkileri", desc: "Üretim, dağıtım ve tüketimi etkileyen faktörler ile doğal kaynak ekonomisi", questions: [] },
+                        { unit: "4. Ünite: Afetler ve Sürdürülebilir Çevre", desc: "Küresel iklim değişikliği, gezegen sınırları ve su kaynaklarının sürdürülebilirliği", questions: [] }
+                    ]
+                }
+            },
+            12: {
+                food: {
+                    "Biyoloji": [
+                        { unit: "1. Ünite: Genden Proteine", desc: "Nükleik asitlerin keşfi, DNA replikasyonu, genetik şifre, protein sentezi ve biyoteknoloji", questions: [] },
+                        { unit: "2. Ünite: Canlılık ve Enerji", desc: "ATP'nin yapısı, fotosentez tepkimeleri, kemosentez ve hücresel solunum", questions: [] },
+                        { unit: "3. Ünite: Bitki Biyolojisi", desc: "Bitkisel dokular, madde taşınması, bitkisel hormonlar ve üreme", questions: [] }
+                    ],
+                    "Kimya": [
+                        { unit: "1. Ünite: Kimya ve Elektrik", desc: "Redoks tepkimeleri, aktiflik, elektrokimyasal piller, Nernst eşitliği ve elektroliz", questions: [] },
+                        { unit: "2. Ünite: Karbon Kimyasına Giriş", desc: "Anorganik-organik bileşikler, Lewis formülleri, hibritleşme ve molekül geometrisi", questions: [] },
+                        { unit: "3. Ünite: Organik Bileşikler", desc: "Alkan, alken, alkin, aromatik bileşikler, alkoller, eterler, karbonil ve karboksilik asitler", questions: [] }
+                    ]
+                },
+                manual: {
+                    "Türk Dili ve Edebiyatı": [
+                        { unit: "1. Ünite: Giriş (Edebiyat ve Toplum / Akımlar)", desc: "Edebiyatın felsefe ve psikoloji ile ilişkisi, edebi akımların metinlere yansıması", questions: [] },
+                        { unit: "2. Ünite: Cumhuriyet Dönemi Hikâye", desc: "Toplumcu gerçekçi, bireyin iç dünyasını esas alan ve modernist hikâye", questions: [] },
+                        { unit: "3. Ünite: Cumhuriyet Dönemi Şiir", desc: "Saf şiir, Garip hareketi, İkinci Yeni ve toplumcu gerçekçi şiir anlayışları", questions: [] },
+                        { unit: "4. Ünite: Cumhuriyet Dönemi Roman", desc: "Millî Edebiyat zevkini sürdüren, toplumcu gerçekçi ve postmodern roman", questions: [] }
+                    ],
+                    "Tarih": [
+                        { unit: "1. Ünite: 20. Yüzyıl Başlarında Osmanlı Devleti ve Dünya", desc: "Mustafa Kemal'in fikir hayatı, Trablusgarp, Balkan Savaşları ve Mondros Ateşkesi", questions: [] },
+                        { unit: "2. Ünite: Millî Mücadele", desc: "Genelgeler, kongreler, TBMM'nin açılışı, Kurtuluş Savaşı cepheleri ve Lozan Antlaşması", questions: [] },
+                        { unit: "3. Ünite: Atatürkçülük ve Türk İnkılabı", desc: "Atatürk ilkeleri ve siyasi, hukuki, eğitim, kültür ve ekonomi alanındaki inkılaplar", questions: [] }
+                    ],
+                    "Din Kültürü ve Ahlak Bilgisi": [
+                        { unit: "1. Ünite: İslam ve Bilim", desc: "İslam medeniyetinde bilim ve düşünce geleneği, Beytülhikme ve Müslüman bilginler", questions: [] },
+                        { unit: "2. Ünite: Anadolu'da İslam", desc: "Hoca Ahmet Yesevi, Mevlana, Yunus Emre, Hacı Bektaş-ı Veli ve Ahi Evran", questions: [] },
+                        { unit: "3. Ünite: İslam Düşüncesinde Tasavvufi Yorumlar", desc: "Tasavvufun ahlaki boyutu, Mevlevilik, Yesevilik ve Alevilik-Bektaşilik kültürü", questions: [] },
+                        { unit: "4. Ünite: Güncel Dini Meseleler ve Hint-Çin Dinleri", desc: "Ekonomik hayat, çevre ahlakı, sağlık-tıp etiği ve yaşayan dünya dinleri", questions: [] }
+                    ],
+                    "İngilizce": [
+                        { unit: "Theme 1: Music & Expressing Preferences", desc: "Relative Clauses (who, which, where, whose), defining and non-defining clauses", questions: [] },
+                        { unit: "Theme 2: Friendship & Personality Traits", desc: "Conjunctions of contrast and reason (although, despite, because of, due to)", questions: [] },
+                        { unit: "Theme 3: Human Rights & Passive Voice", desc: "Passive Voice across tenses, causative structures (have/get something done)", questions: [] },
+                        { unit: "Theme 4: Alternative Energy & Environment", desc: "Reported Speech, noun clauses and environmental solutions", questions: [] }
+                    ]
+                },
+                rocket: {
+                    "Matematik": [
+                        { unit: "1. Ünite: Üstel ve Logaritmik Fonksiyonlar", desc: "Logaritma özellikleri, üstel ve logaritmik denklem-eşitsizlikler", questions: [] },
+                        { unit: "2. Ünite: Diziler", desc: "Gerçek sayı dizileri, aritmetik ve geometrik diziler", questions: [] },
+                        { unit: "3. Ünite: Trigonometri", desc: "Toplam-fark ve iki kat açı formülleri, trigonometrik denklemler", questions: [] },
+                        { unit: "5. Ünite: Türev", desc: "Limit ve süreklilik, türev alma kuralları, geometrik yorum ve ekstremum noktaları", questions: [] },
+                        { unit: "6. Ünite: İntegral", desc: "Belirsiz integral, Riemann toplamı, belirli integral ve alan hesabı", questions: [] }
+                    ],
+                    "Fizik": [
+                        { unit: "1. Ünite: Çembersel Hareket", desc: "Düzgün çembersel hareket, dönerek öteleme, açısal momentum ve kütle çekim", questions: [] },
+                        { unit: "2. Ünite: Basit Harmonik Hareket", desc: "Geri çağırıcı kuvvet, uzanım, hız, ivme ve yay-basit sarkaç periyodu", questions: [] },
+                        { unit: "3. Ünite: Dalga Mekaniği", desc: "Su dalgalarında kırınım ve girişim, çift yarıkta girişim ve Doppler olayı", questions: [] },
+                        { unit: "4. Ünite: Atom Fiziğine Giriş ve Radyoaktivite", desc: "Bohr atom modeli, uyarılma düzeyleri, radyoaktif bozunmalar ve nükleer enerji", questions: [] },
+                        { unit: "5. Ünite: Modern Fizik", desc: "Özel görelilik, siyah cisim ışıması, fotoelektrik olay ve Compton saçılması", questions: [] }
+                    ],
+                    "Geometri": [
+                        { unit: "4. Ünite: Dönüşümler", desc: "Analitik düzlemde öteleme, dönme ve eksenlere/doğrulara göre simetri", questions: [] },
+                        { unit: "7. Ünite: Analitik Geometri (Çemberin Analitiği)", desc: "Çemberin standart ve genel denklemi, çember ile doğrunun birbirine göre durumları", questions: [] }
+                    ],
+                    "Coğrafya": [
+                        { unit: "1. Ünite: Doğal Sistemler (Ekstrem Doğa Olayları)", desc: "Jeolojik, meteorolojik ve hidrolojik ekstrem doğa olayları ile küresel değişim", questions: [] },
+                        { unit: "2. Ünite: Beşerî Sistemler (Şehirleşme ve Ekonomi)", desc: "Türkiye'nin işlevsel bölgeleri, kalkınma projeleri ve ulaşım ağları", questions: [] },
+                        { unit: "3. Ünite: Küresel Ortam: Bölgeler ve Ülkeler", desc: "Küresel ticaret bölgeleri, jeopolitik konum ve enerji koridorları", questions: [] },
+                        { unit: "4. Ünite: Çevre ve Toplum", desc: "Doğal kaynakların sürdürülebilir kullanımı, geri dönüşüm ve çevre politikaları", questions: [] }
+                    ]
+                }
+            }
+        };
+
+        function packOptions(correctText, wrongList, seed) {
+            const items = [
+                { t: String(correctText), ok: true },
+                { t: String(wrongList[0]), ok: false },
+                { t: String(wrongList[1]), ok: false },
+                { t: String(wrongList[2]), ok: false }
+            ];
+            const perm = [
+                [0, 1, 2, 3],
+                [1, 0, 3, 2],
+                [2, 3, 0, 1],
+                [3, 2, 1, 0],
+                [1, 2, 0, 3],
+                [2, 0, 1, 3],
+                [3, 0, 2, 1],
+                [0, 3, 1, 2]
+            ][Math.abs(seed) % 8];
+            const arranged = perm.map(i => items[i]);
+            return {
+                options: arranged.map(x => x.t),
+                correct: arranged.findIndex(x => x.ok)
+            };
+        }
+
+        const UNIT_QUESTIONS_DB = {
+            // ================= 9. SINIF TÜRK DİLİ VE EDEBİYATI =================
+            "9_Türk Dili ve Edebiyatı_0": [
+                { type: "dize_sanat_bul", q: "Şakaklarıma kar mı yağdı ne var?\nBenim mi Allah'ım bu çizgili yüz?\n\nBu dizelerde beyazlayan saçların 'kar' sözcüğüyle karşılanması hangi edebî sanatı oluşturur?", ans: "Açık istiare", wrongs: ["Tezat", "Teşhis", "İntak"], exp: "Benzetilen (ak saç) söylenmeden yalnızca kendisine benzetilen (kar) kullanıldığı için açık istiare vardır." },
+                { type: "kafiye_redif_ayir", q: "Güzelliğin on par'etmez\nBu bendeki aşk olmasa\nEğlenecek yer bulaman\nGönlümdeki köşk olmasa\n\nDörtlüğün 2 ve 4. dizelerindeki '-olmasa' sözcüklerinin ses ve görev ortaklığı aşağıdakilerden hangisidir?", ans: "Redif", wrongs: ["Zengin uyak", "Yarım uyak", "Cinaslı uyak"], exp: "Yazılışları, anlamları ve görevleri aynı olan sözcükler dize sonlarında redif oluşturur." },
+                { type: "dize_tamamla_olcu", q: "Yürü bre yalan dünya\nSana konan göçer bir gün\nİnsan bir ekine misal\n..............................\n\nBu dörtlüğün hem 8'li hece ölçüsüne hem de anlam bütünlüğüne uygun son dizesi hangisidir?", ans: "Seni eken biçer bir gün", wrongs: ["Gönül dağları aşar gider", "Zaman su gibi akıp geçer", "Bahar gelince çiçek açar"], exp: "'Seni eken biçer bir gün' dizesi hem 8 hecelidir hem de 'göçer / biçer' kafiye düzenini tamamlar." },
+                { type: "ses_olayi_ritim", q: "'Karşı kıyıda kara bulutlar toplanıyordu.' cümlesinde 'k' ünsüzünün art arda yinelenmesiyle sağlanan ses ahengi hangi terimle adlandırılır?", ans: "Aliterasyon", wrongs: ["Asonans", "Seci", "Ulama"], exp: "Aynı ünsüz harfin dize veya cümle içinde sıkça tekrarlanması aliterasyondur." },
+                { type: "soz_sanati_tespit", q: "Aşağıdaki dizelerin hangisinde insan dışındaki bir varlığa insana özgü bir özellik yüklenmiştir (teşhis)?", ans: "Mor menekşe boynun eğmiş ağlıyor, bahar gelmedi diye.", wrongs: ["Gözlerin bir deniz kadar derin ve maviydi.", "Bu şehrin sokakları geceleri çok sessiz olur.", "Bir ah çeksem dağı taşı eritir."], exp: "Menekşenin boynunu eğip ağlaması insana özgü bir davranışın doğaya aktarılmasıdır." },
+                { type: "imge_karsilastir", q: "I. Gökyüzünde beyaz bulutlar hareket ediyordu.\nII. Gökyüzünün mavi atlasına pamuktan gemiler demir atmıştı.\n\nII. cümleyi I. cümleden ayıran temel edebî özellik nedir?", ans: "Alışılmadık bağdaştırmalarla somut bir imge kurulması", wrongs: ["Terim anlamlı kelimelere yer verilmesi", "Nesnel bir gözlem raporu niteliği taşıması", "Devrik cümle yapısının kullanılması"], exp: "Bulutların 'pamuktan gemiler'e benzetilmesi özgün bir imge oluşturmuştur." }
+            ],
+            "9_Türk Dili ve Edebiyatı_1": [
+                { type: "anlatici_degisim", q: "İhtiyar balıkçı teknesinin küreklerini yavaşça çekti. Gözleri ufuktaki kara bulutlara takılmıştı. İçten içe bu fırtınanın kırk yıl önce babasını alan fırtınaya benzediğini düşünüyor, kimseye belli etmeden endişeleniyordu.\n\nBu parçada anlatıcının karakterin iç dünyasını bilmesi hangi bakış açısının göstergesidir?", ans: "İlahi (Hâkim) bakış açısı", wrongs: ["Kahraman bakış açısı", "Gözlemci bakış açısı", "Mektup türü anlatımı"], exp: "Karakterin zihninden geçenleri ve gizli duygularını bilen anlatıcı hâkim bakış açısına sahiptir." },
+                { type: "sozcuk_baglam", q: "Aşağıdaki cümlelerin hangisinde 'soğuk' sözcüğü 'duygudan yoksun, ilgisiz' anlamında kullanılmıştır?", ans: "Toplantıda bize karşı takındığı soğuk tavır herkesi şaşırttı.", wrongs: ["Kış aylarında bu yaylada oldukça soğuk rüzgârlar eser.", "Buzdolabından çıkardığı soğuk suyu bir dikişte içti.", "Soğuk havalarda kalın giyinmeye özen göstermelisin."], exp: "'Soğuk tavır' ifadesinde sözcük mecazlaşarak ilgisiz, mesafeli anlamı kazanmıştır." },
+                { type: "cikarilamaz_yargi", q: "Sözlü kültür ürünleri olan ninniler, maniler ve atasözleri yalnızca geçmişin hatıraları değildir; bir toplumun olaylara bakışını, mizah anlayışını ve ortak belleğini bugüne taşıyan canlı köprülerdir. Bu ürünler unutulduğunda kuşaklar arasındaki duygusal bağ zayıflar.\n\nBu parçadan aşağıdakilerin hangisi çıkarılamaz?", ans: "Yazılı edebiyat ürünleri sözlü kültürden daha kalıcıdır.", wrongs: ["Atasözleri ve maniler toplumsal hafızayı canlı tutar.", "Sözlü kültürün kaybı kuşaklar arası iletişimi olumsuz etkiler.", "Sözlü ürünler toplumun düşünce biçimini yansıtır."], exp: "Parçada yazılı ve sözlü edebiyatın kalıcılığı karşılaştırılmamıştır." },
+                { type: "anlatim_teknigi", q: "Kasabanın girişindeki taş köprü, iki yakayı ince bir kemerle birleştiriyordu. Köprünün yosun tutmuş ayaklarının altından berrak bir dere akıyor, kıyıdaki söğüt dalları suya değiyordu.\n\nBu metinde yazarın görsel ayrıntıları ön plana çıkarması hangi anlatım biçimini gösterir?", ans: "Betimleme", wrongs: ["Tartışma", "Açıklama", "Öyküleme"], exp: "Varlıkların ayırt edici dış özellikleri bir tablo gibi göz önünde canlandırılmıştır." },
+                { type: "bosluk_akisi", q: "İyi bir deneme yazarı, okura kesin yargılar dayatmaz; tam tersine ........................................ Böylece okur, metni pasif biçimde tüketmek yerine yazarla sessiz bir sohbete katılır.\n\nDüşüncenin akışına göre boş bırakılan yere hangisi getirilmelidir?", ans: "düşüncelerini samimi bir üslupla paylaşarak okuru da düşünmeye davet eder.", wrongs: ["bilimsel formüllerle her iddiasını kanıtlamak zorundadır.", "yalnızca ansiklopedik tanımlara yer vererek öznellikten kaçınır.", "okurun farklı yorumlar yapmasını engelleyen kurallar koyar."], exp: "Deneme türünün senli benli, düşündürücü ve yargı dayatmayan doğasına en uygun tamamlayıcı cümledir." }
+            ],
+            "9_Türk Dili ve Edebiyatı_2": [
+                { type: "cumle_oge_sirasi", q: "Uzun süren kuraklıktan sonra yağan bahar yağmuru, çatlamış toprağı yeniden canlandırdı.\n\nBu cümlenin öge dizilişi aşağıdakilerin hangisinde doğru verilmiştir?", ans: "Özne - Belirtili nesne - Zarf tamlayıcısı - Yüklem", wrongs: ["Zarf tamlayıcısı - Özne - Yer tamlayıcısı - Yüklem", "Özne - Yer tamlayıcısı - Zarf tamlayıcısı - Yüklem", "Belirtisiz nesne - Özne - Zarf tamlayıcısı - Yüklem"], exp: "Canlandırdı (Yüklem), ne? 'Uzun süren kuraklıktan sonra yağan bahar yağmuru' (Özne), neyi? 'çatlamış toprağı' (Belirtili nesne), nasıl? 'yeniden' (Zarf tamlayıcısı)." },
+                { type: "sifat_zarf_fark", q: "I. Akşamüstü sahilde 'güzel' bir yürüyüş yaptık.\nII. Arkadaşımız sahnede şiiri çok 'güzel' okudu.\n\nNumaralanmış cümlelerdeki 'güzel' sözcüklerinin türleri sırasıyla nedir?", ans: "Sıfat — Zarf", wrongs: ["Zarf — Sıfat", "İsim — Sıfat", "Sıfat — Zamir"], exp: "I. cümlede 'yürüyüş' ismini nitelediği için sıfat, II. cümlede 'okudu' fiilini belirttiği için zarftır." },
+                { type: "fiilimsi_ayrimi", q: "Koşarak yanımıza gelen çocuk, elindeki zarfı masaya bıraktı.\n\nBu cümledeki fiilimsilerin türleri aşağıdakilerin hangisinde sırasıyla verilmiştir?", ans: "Zarf-fiil — Sıfat-fiil", wrongs: ["Sıfat-fiil — İsim-fiil", "İsim-fiil — Zarf-fiil", "Zarf-fiil — İsim-fiil"], exp: "'Koşarak' (-arak) zarf-fiil, 'gelen' (-en) sıfat-fiildir." },
+                { type: "ek_gorev", q: "Aşağıdaki cümlelerin hangisinde '-den / -dan' eki cümleye 'neden-sonuç' anlamı katmıştır?", ans: "Yolların buzlanmasından sabah servisleri gecikti.", wrongs: ["Kütüphaneden aldığı romanı iki günde bitirdi.", "Çantasından çıkardığı deftere notlar aldı.", "Bu vazo tamamen bakırdan yapılmış."], exp: "Gecikmenin nedeni yolların buzlanmasıdır; '-dan' ayrılma hâl eki sebep bildirir." },
+                { type: "zamir_cesidi", q: "'Bazıları bu sorunun çözümünü çok karmaşık bulmuş.' cümlesindeki 'bazıları' sözcüğünün türü nedir?", ans: "Belgisiz zamir", wrongs: ["Belgisiz sıfat", "İşaret zamiri", "Soru zamiri"], exp: "İsimlerin yerini belirsizlik yoluyla tutan sözcük belgisiz zamirdir." }
+            ],
+            "9_Türk Dili ve Edebiyatı_3": [
+                { type: "yazim_hatasi_bul", q: "Aşağıdaki cümlelerin hangisinde 'de / da'nın yazımıyla ilgili bir yanlışlık yapılmıştır?", ans: "Yarınki geziye sınıfın tamamı katılacak ama Mert'te gelmeyecekmiş.", wrongs: ["Sen de bizimle kütüphaneye gelmek ister misin?", "Masadaki kitapların hepsini dün akşam düzenledim.", "Bu konuyu öğretmenimiz de derste ayrıntılı anlattı."], exp: "'Mert de' ifadesindeki 'de' bağlaçtır; ayrı yazılmalı ve sertleşmeye uğramamalıdır." },
+                { type: "noktalama_bosluk", q: "Valizine şunları yerleştirdi ( ) pusula, harita, el feneri ve ilk yardım çantası.\n\nAyraçla belirtilen yere hangi noktalama işareti getirilmelidir?", ans: "İki nokta (:)", wrongs: ["Noktalı virgül (;)", "Üç nokta (...)", "Kısa çizgi (-)"], exp: "Kendisiyle ilgili örnek verilecek cümlenin sonuna iki nokta konur." },
+                { type: "ses_olayi_bul", q: "Aşağıdaki sözcüklerden hangisine ünlüyle başlayan bir ek getirildiğinde ünsüz yumuşaması gerçekleşmez?", ans: "Hukuk", wrongs: ["Kitap", "Ağaç", "Renk"], exp: "'Hukuk' sözcüğü ünlüyle başlayan ek aldığında 'hukuku' biçiminde yazılır, yumuşamaz." },
+                { type: "deyim_durum", q: "Bir işi sonuçlandırmak için büyük sıkıntılara katlanmak, çok fazla çaba harcamak durumunda kalan bir kişi için aşağıdaki deyimlerden hangisi kullanılır?", ans: "Akla karayı seçmek", wrongs: ["Ağzı kulaklarına varmak", "Etekleri zil çalmak", "Göz boyamak"], exp: "'Akla karayı seçmek' büyük güçlük çekerek uğraşmak anlamına gelir." },
+                { type: "bitisik_ayri_yazim", q: "Aşağıdaki birleşik sözcüklerden hangisinin yazımı YANLIŞTIR?", ans: "Herkez", wrongs: ["Hiçbir", "Birkaç", "Herhangi"], exp: "Bu sözcüğün doğru yazımı 'herkes' şeklindedir." }
+            ],
+
+            // ================= İNGİLİZCE (9, 10, 11, 12. SINIF) =================
+            "9_İngilizce_0": [
+                { type: "eng9_dialogue", q: "Liam: Hi, I'm Liam from Ireland. Where are you from?\nDeniz: Hello Liam! I'm Deniz. ........................................\n\nComplete the dialogue with the most appropriate response.", ans: "I'm from Türkiye, and I'm Turkish.", wrongs: ["I have two brothers and a sister.", "My favorite subject is biology.", "I usually wake up at 7 a.m."], exp: "'Where are you from?' sorusuna ülke ve milliyet belirtilerek yanıt verilir." },
+                { type: "eng9_routine", q: "Every weekday, Selin _______ up at 07:00, _______ a quick breakfast, and catches the school bus at 07:45.\n\nWhich option completes the sentence correctly?", ans: "wakes / has", wrongs: ["wake / have", "waking / having", "woke / had"], exp: "Geniş zamanda (Simple Present) 'Selin' (she) öznesi için fiiller '-s / -es' takısı alır ('has')." },
+                { type: "eng9_question_form", q: "A: _______ does your father go to work?\nB: He usually drives his car, so it takes only twenty minutes.\n\nChoose the correct question word.", ans: "How", wrongs: ["Where", "Who", "Whose"], exp: "Ulaşım aracını ve yöntemini sormak için 'How' soru sözcüğü kullanılır." },
+                { type: "eng9_job_match", q: "An _______ designs buildings and draws technical plans before construction begins.\n\nWhich profession completes the definition?", ans: "architect", wrongs: ["accountant", "archaeologist", "astronaut"], exp: "Binaları tasarlayan ve teknik çizimlerini hazırlayan meslek mimardır (architect)." }
+            ],
+            "9_İngilizce_1": [
+                { type: "eng9_preposition", q: "The pharmacy is right _______ the bank and the post office, so you can easily see it on Main Street.\n\nChoose the correct preposition of place.", ans: "between", wrongs: ["under", "behind", "into"], exp: "İki yerin ortasında bulunma durumunu ifade etmek için 'between' kullanılır." },
+                { type: "eng9_directions", q: "Tourist: Excuse me, how can I get to the city museum?\nLocal: Go straight ahead and _______ the second left. It's opposite the central park.\n\nComplete the direction.", ans: "take", wrongs: ["cross", "climb", "arrive"], exp: "Yol tarifinde 'ikinci soldan dön' anlamında 'take the second left' kalıbı kullanılır." },
+                { type: "eng9_there_is", q: "_______ any dictionaries on the shelf, so we need to borrow one from the library.\n\nChoose the correct structure.", ans: "There aren't", wrongs: ["There isn't", "There are", "Is there"], exp: "Çoğul isim ('dictionaries') ve olumsuz cümle yapısı ('any') için 'There aren't' kullanılır." }
+            ],
+            "9_İngilizce_2": [
+                { type: "eng9_invite", q: "Emily: Would you like to watch a sci-fi movie tonight?\nKerem: _______, I have to finish my physics project for tomorrow.\n\nChoose the best refusal expression.", ans: "I'd love to, but I can't", wrongs: ["Sounds awesome, let's go!", "Sure, what time does it start?", "That's a great idea!"], exp: "Mazeret bildirerek kibarca reddetmek için 'I'd love to, but I can't' kullanılır." },
+                { type: "eng9_like_ing", q: "My sister is keen _______ documentary films because she enjoys _______ about wildlife.\n\nSelect the correct pair.", ans: "on / learning", wrongs: ["in / learn", "at / to learning", "for / learned"], exp: "'Be keen on' kalıbı ve 'enjoy' fiilinden sonra gelen fiil '-ing' (gerund) alır." }
+            ],
+            "9_İngilizce_3": [
+                { type: "eng9_ability", q: "Camels _______ survive in hot deserts for days without water because they store fat in their humps.\n\nChoose the correct modal verb.", ans: "can", wrongs: ["can't", "mustn't", "shouldn't"], exp: "Doğal yetenek ve yapabilme becerisini ifade etmek için 'can' kullanılır." },
+                { type: "eng9_disaster", q: "When a massive amount of snow slides rapidly down a mountain slope, it is called an _______.\n\nIdentify the natural disaster.", ans: "avalanche", wrongs: ["drought", "earthquake", "tsunami"], exp: "Dağ yamacından hızla kayan kar kütlesi çığ (avalanche) olarak adlandırılır." }
+            ],
+
+            "10_İngilizce_0": [
+                { type: "eng10_tense_contrast", q: "Look at the dark clouds in the sky! I think it _______ rain soon, so take your umbrella.\n\nChoose the correct future form for evidence-based prediction.", ans: "is going to", wrongs: ["will be", "rained", "rains"], exp: "Somut bir kanıta (kara bulutlara) dayalı yakın gelecek tahminlerinde 'be going to' kullanılır." },
+                { type: "eng10_school", q: "Students must _______ the laboratory safety rules strictly while conducting chemical experiments.\n\nChoose the appropriate verb.", ans: "obey", wrongs: ["ignore", "cancel", "postpone"], exp: "Kurallara uymak anlamında 'obey the rules' kullanılır." }
+            ],
+            "10_İngilizce_1": [
+                { type: "eng10_when_while", q: "While the astronauts _______ samples on the lunar surface, the communication signal suddenly _______.\n\nChoose the correct verb tenses.", ans: "were collecting / dropped", wrongs: ["collected / was dropping", "collect / drops", "have collected / drop"], exp: "Geçmişte devam eden uzun eylem ('were collecting') kısa bir olayla ('dropped') kesilmiştir." },
+                { type: "eng10_past", q: "Marie Curie _______ two Nobel Prizes in different scientific fields: Physics and Chemistry.\n\nComplete the sentence.", ans: "won", wrongs: ["wins", "is winning", "has win"], exp: "Geçmişte tamamlanmış biyografik bir olay için Simple Past ('won') kullanılır." }
+            ],
+            "10_İngilizce_2": [
+                { type: "eng10_used_to", q: "Before smartphones were invented, people _______ write letters to stay in touch with relatives living far away.\n\nChoose the correct structure for past habits.", ans: "used to", wrongs: ["are used to", "use", "using to"], exp: "Geçmişte alışkanlık olan ancak günümüzde yapılmayan eylemler 'used to + V1' ile anlatılır." }
+            ],
+            "10_İngilizce_3": [
+                { type: "eng10_present_perfect", q: "Have you _______ visited the Cappadocia region to see the fairy chimneys?\n\nChoose the correct adverb.", ans: "ever", wrongs: ["yet", "ago", "yesterday"], exp: "Present Perfect soru cümlelerinde hayat deneyimi sorarken 'ever' kullanılır." }
+            ],
+
+            "11_İngilizce_0": [
+                { type: "eng11_future_perf", q: "By the end of next month, the engineering team _______ the new satellite navigation software.\n\nChoose the correct tense.", ans: "will have completed", wrongs: ["completes", "was completing", "completed"], exp: "'By the end of...' zaman ifadesi gelecekte belli bir noktada tamamlanmış olacak eylemler için Future Perfect gerektirir." }
+            ],
+            "11_İngilizce_1": [
+                { type: "eng11_wish", q: "I missed the morning flight because I didn't set my alarm. I wish I _______ my alarm last night.\n\nChoose the correct form for past regret.", ans: "had set", wrongs: ["set", "would set", "am setting"], exp: "Geçmişe yönelik pişmanlıklarda 'I wish + Past Perfect (had + V3)' yapısı kullanılır." }
+            ],
+            "11_İngilizce_2": [
+                { type: "eng11_past_modal", q: "The ground is completely wet and there are puddles everywhere. It _______ heavily during the night.\n\nChoose the correct past modal of deduction.", ans: "must have rained", wrongs: ["can't have rained", "shouldn't rain", "must rain"], exp: "Geçmişe dair güçlü çıkarımlarda 'must have + V3' kullanılır." }
+            ],
+            "11_İngilizce_3": [
+                { type: "eng11_if3", q: "If the pilot _______ the fuel leak earlier, the spacecraft wouldn't have made an emergency landing.\n\nComplete the Third Conditional sentence.", ans: "had noticed", wrongs: ["noticed", "notices", "would notice"], exp: "Type 3 koşul cümlesinde If yan cümlesi Past Perfect ('had noticed') alır." }
+            ],
+
+            "12_İngilizce_0": [
+                { type: "eng12_relative", q: "The scientist _______ research led to the discovery of penicillin was Alexander Fleming.\n\nChoose the correct relative pronoun showing possession.", ans: "whose", wrongs: ["who", "which", "where"], exp: "İsimden önce gelerek aitlik bildiren ilgi zamiri 'whose'dur." }
+            ],
+            "12_İngilizce_1": [
+                { type: "eng12_contrast", q: "_______ the harsh weather conditions on the mountain, the rescue team reached the summit safely.\n\nChoose the correct preposition of contrast.", ans: "Despite", wrongs: ["Although", "Because", "However"], exp: "'Despite' kendisinden sonra doğrudan isim öbeği ('the harsh weather conditions') alır." }
+            ],
+            "12_İngilizce_2": [
+                { type: "eng12_passive", q: "Solar panels _______ on the roof of the research station last week to generate clean electricity.\n\nChoose the correct passive form.", ans: "were installed", wrongs: ["installed", "are installing", "have installed"], exp: "'Last week' geçmiş zaman ifadesiyle çoğul özne ('Solar panels') için edilgen yapı 'were installed'dır." }
+            ],
+            "12_İngilizce_3": [
+                { type: "eng12_reported", q: "Direct: 'We will launch the new weather satellite tomorrow,' the director said.\nReported: The director said that they _______ the new weather satellite the next day.\n\nComplete the reported sentence.", ans: "would launch", wrongs: ["will launch", "launched", "are launching"], exp: "Dolaylı anlatımda (Reported Speech) 'will' yardımcı fiili 'would'a dönüşür." }
+            ]
+        };
+
+        function generateUnitQuestion(grade, activity, subjName, unitIdx, seqIdx) {
+            const bankKey = `${grade}_${subjName}_${unitIdx}`;
+            const specificList = UNIT_QUESTIONS_DB[bankKey];
+            if (specificList && seqIdx < specificList.length) {
+                const item = specificList[seqIdx];
+                const packed = packOptions(item.ans, item.wrongs, seqIdx + unitIdx * 3);
+                return {
+                    patternType: item.type || item.t,
+                    q: item.q,
+                    options: packed.options,
+                    correct: packed.correct,
+                    exp: item.exp
+                };
+            }
+
+            const s = seqIdx + unitIdx * 19 + grade * 37;
+            const mod = seqIdx % 4;
+
+            // ================= MATEMATİK (9-10-11-12) =================
+            if (subjName === "Matematik") {
+                if (grade === 9) {
+                    if (unitIdx === 0) {
+                        if (mod === 0) {
+                            const base = 2 + (s % 4), p1 = 3 + (s % 3), p2 = 2 + (s % 2);
+                            const ans = Math.pow(base, p1 + p2);
+                            const o = packOptions(`${ans}`, [`${base * (p1 + p2)}`, `${ans * base}`, `${Math.pow(base, p1 * p2)}`], s);
+                            return { patternType: "exp_calc", q: `${base}^${p1} · ${base}^${p2} üslü çarpımının sayısal değeri kaçtır?`, ...o, exp: `${base}^(${p1}+${p2}) = ${base}^${p1 + p2} = ${ans}.` };
+                        } else if (mod === 1) {
+                            const k = 2 + (s % 6), n = 3 + (s % 5);
+                            const o = packOptions(`${k}√${n}`, [`${n}√${k}`, `${k * n}`, `${k + n}√${n}`], s);
+                            return { patternType: "rad_simp", q: `√${k * k * n} köklü sayısının en sade biçimi nedir?`, ...o, exp: `√(${k * k} · ${n}) = ${k}√${n}.` };
+                        } else if (mod === 2) {
+                            const a = -3 - (s % 4), b = 4 + (s % 5);
+                            const count = b - a - 1;
+                            const o = packOptions(`${count}`, [`${count + 2}`, `${count + 1}`, `${b - a}`], s);
+                            return { patternType: "int_count", q: `(${a}, ${b}) açık aralığında kaç farklı tam sayı vardır?`, ...o, exp: `${b} - (${a}) - 1 = ${count} tam sayı bulunur.` };
+                        } else {
+                            const a = 3 + (s % 5), b = 2 + (s % 4);
+                            const denom = a * a - b;
+                            const o = packOptions(`(${a} + √${b}) / ${denom}`, [`(${a} - √${b}) / ${denom}`, `(${a} + √${b}) / ${a - b}`, `${a + b}`], s);
+                            return { patternType: "conj_frac", q: `1 / (${a} - √${b}) kesrinin paydası rasyonel yapıldığında hangi ifade elde edilir?`, ...o, exp: `Pay ve payda (${a} + √${b}) ile çarpılır.` };
+                        }
+                    } else if (unitIdx === 1) {
+                        if (mod === 0) {
+                            const m = 2 + (s % 5), n = 1 + (s % 7), x = 3 + (s % 4);
+                            const y = m * x + n;
+                            const o = packOptions(`${y}`, [`${y + m}`, `${m + n + x}`, `${y - n}`], s);
+                            return { patternType: "lin_eval", q: `f(x) = ${m}x + ${n} doğrusal fonksiyonu için f(${x}) kaçtır?`, ...o, exp: `f(${x}) = ${m}(${x}) + ${n} = ${y}.` };
+                        } else if (mod === 1) {
+                            const c = 3 + (s % 6), r = 2 + (s % 5);
+                            const o = packOptions(`[${c - r}, ${c + r}]`, [`(${c - r}, ${c + r})`, `[${-c - r}, ${c - r}]`, `[${c}, ${c + r}]`], s);
+                            return { patternType: "abs_set", q: `|x - ${c}| ≤ ${r} eşitsizliğinin çözüm kümesi olan aralık hangisidir?`, ...o, exp: `-${r} ≤ x - ${c} ≤ ${r} => [${c - r}, ${c + r}].` };
+                        } else if (mod === 2) {
+                            const a = 2 + (s % 4), b = 5 + (s % 6), c = a * 4 - b;
+                            const o = packOptions(`4`, [`3`, `5`, `2`], s);
+                            return { patternType: "lin_solve", q: `${a}x - ${b} = ${c} denkleminin kökü olan x değeri kaçtır?`, ...o, exp: `${a}x = ${c + b} => x = 4.` };
+                        } else {
+                            const m = 3 + (s % 5), b = -6 - (s % 4) * m;
+                            const zero = -b / m;
+                            const o = packOptions(`(${zero}, 0)`, [`(0, ${zero})`, `(${-zero}, 0)`, `(0, ${b})`], s);
+                            return { patternType: "x_intercept", q: `y = ${m}x ${b} doğrusunun x-eksenini kestiği nokta aşağıdakilerden hangisidir?`, ...o, exp: `y = 0 için x = ${zero} bulunur.` };
+                        }
+                    } else if (unitIdx === 2) {
+                        const logicSet = [
+                            { t: "logic_cond", q: "p ≡ 1 ve q ≡ 0 iken (p ⇒ q) ∨ (q' ∧ p) önermesinin doğruluk değeri kaçtır?", ans: "1", wrongs: ["0", "p'", "q"], exp: "(1 ⇒ 0) ≡ 0 ve (1 ∧ 1) ≡ 1 olduğundan 0 ∨ 1 ≡ 1." },
+                            { t: "logic_contra", q: "'p ⇒ q' koşullu önermesinin karşıt tersi aşağıdakilerden hangisidir?", ans: "q' ⇒ p'", wrongs: ["q ⇒ p", "p' ⇒ q'", "p ∧ q'"], exp: "Karşıt ters alınırken önermelerin hem yerleri hem değilleri alınır." },
+                            { t: "algo_trace", q: "S = 0 ve i = 1 başlangıç değerleriyle başlayan bir algoritmada 'i ≤ 4 iken S ← S + 2·i; i ← i + 1' döngüsü bittiğinde S kaç olur?", ans: "20", wrongs: ["12", "10", "30"], exp: "2(1 + 2 + 3 + 4) = 20." },
+                            { t: "quant_neg", q: "'∀x ∈ Z, x² ≥ 0' önermesinin değili aşağıdakilerden hangisidir?", ans: "∃x ∈ Z, x² < 0", wrongs: ["∀x ∈ Z, x² < 0", "∃x ∈ Z, x² ≤ 0", "∀x ∈ Z, x² = 0"], exp: "∀ değili ∃, ≥ değili < işaretidir." }
+                        ];
+                        const lc = logicSet[s % logicSet.length];
+                        const o = packOptions(lc.ans, lc.wrongs, s);
+                        return { patternType: lc.t, q: lc.q, ...o, exp: lc.exp };
+                    } else {
+                        const d1 = 12 + (s % 5), d2 = 16 + (s % 5), d3 = 20 + (s % 5), d4 = 24 + (s % 5);
+                        const mean = (d1 + d2 + d3 + d4) / 4;
+                        const o = packOptions(`${mean}`, [`${mean + 2}`, `${d2}`, `${d4 - d1}`], s);
+                        return { patternType: "stat_avg", q: `{${d1}, ${d2}, ${d3}, ${d4}} veri grubunun aritmetik ortalaması kaçtır?`, ...o, exp: `Veriler toplamı / 4 = ${mean}.` };
+                    }
+                } else if (grade === 10) {
+                    if (unitIdx === 0) {
+                        const k = 3 + (s % 5);
+                        const o = packOptions(`${2 * k}`, [`${12 * k}`, `${k}`, `${10 * k}`], s);
+                        return { patternType: "ebob_10", q: `EBOB(${4 * k}, ${6 * k}) işleminin sonucu kaçtır?`, ...o, exp: `${4 * k} ve ${6 * k} sayılarının en büyük ortak böleni ${2 * k}'dır.` };
+                    } else if (unitIdx === 1) {
+                        const a = 2 + (s % 4), b = 3 + (s % 6), yVal = a * 5 + b;
+                        const o = packOptions(`5`, [`${yVal}`, `${a + b}`, `4`], s);
+                        return { patternType: "inv_10", q: `f(x) = ${a}x + ${b} ise f⁻¹(${yVal}) değeri kaçtır?`, ...o, exp: `${a}x + ${b} = ${yVal} => x = 5.` };
+                    } else if (unitIdx === 2) {
+                        const n = 5 + (s % 4), ans = (n * (n - 1)) / 2;
+                        const o = packOptions(`${ans}`, [`${n * (n - 1)}`, `${ans + n}`, `${n * 2}`], s);
+                        return { patternType: "comb_10", q: `${n} kişilik bir ekipten 2 kişilik bir temsilci grubu kaç farklı şekilde seçilebilir?`, ...o, exp: `C(${n}, 2) = ${ans}.` };
+                    } else {
+                        const red = 3 + (s % 4), blue = 5 + (s % 4);
+                        const o = packOptions(`${red}/${red + blue}`, [`${blue}/${red + blue}`, `1/${red + blue}`, `${red}/${blue}`], s);
+                        return { patternType: "prob_10", q: `${red} kırmızı ve ${blue} mavi top bulunan bir kutudan rastgele seçilen bir topun kırmızı olma olasılığı kaçtır?`, ...o, exp: `${red} / (${red} + ${blue}) = ${red}/${red + blue}.` };
+                    }
+                } else if (grade === 11) {
+                    if (unitIdx === 0) {
+                        const o = packOptions(`+1'e yakın pozitif doğrusal ilişki`, [`-1'e yakın negatif doğrusal ilişki`, `0'a eşit ilişkisizlik`, `+5'e eşit sabit oran`], s);
+                        return { patternType: "corr_11", q: "Serpme diyagramında veri noktaları sol alttan sağ üste doğru sıkı bir doğru boyunca sıralanıyorsa korelasyon katsayısı r nasıl yorumlanır?", ...o, exp: "Değişkenler birlikte doğrusal artıyorsa r değeri +1'e yaklaşır." };
+                    } else if (unitIdx === 1) {
+                        const k = 2 + (s % 6);
+                        const o = packOptions(`${k}`, [`${2 * k}`, `${-k}`, `1`], s);
+                        return { patternType: "trig_11", q: `${k}·sin²(x) + ${k}·cos²(x) ifadesinin en sade değeri kaçtır?`, ...o, exp: `${k}·(sin²x + cos²x) = ${k}.` };
+                    } else {
+                        const expN = 2 + (s % 5), val = Math.pow(3, expN);
+                        const o = packOptions(`${expN}`, [`${expN + 1}`, `${val}`, `${expN * 3}`], s);
+                        return { patternType: "log_11", q: `log₃(${val}) işleminin sonucu kaçtır?`, ...o, exp: `log₃(3^${expN}) = ${expN}.` };
+                    }
+                } else {
+                    if (unitIdx === 0) {
+                        const a = 2 + (s % 4), x = Math.pow(2, a) + 3;
+                        const o = packOptions(`${x}`, [`${x + 2}`, `${a + 3}`, `${x - 3}`], s);
+                        return { patternType: "log_12", q: `log₂(x - 3) = ${a} eşitliğini sağlayan x değeri kaçtır?`, ...o, exp: `x - 3 = 2^${a} => x = ${x}.` };
+                    } else if (unitIdx === 1) {
+                        const a1 = 2 + (s % 4), r = 2 + (s % 2), n = 4 + (s % 2);
+                        const an = a1 * Math.pow(r, n - 1);
+                        const o = packOptions(`${an}`, [`${an * r}`, `${a1 + (n - 1) * r}`, `${an / r}`], s);
+                        return { patternType: "seq_12", q: `İlk terimi a₁ = ${a1} ve ortak çarpanı r = ${r} olan geometrik dizinin ${n}. terimi kaçtır?`, ...o, exp: `a_${n} = ${a1} · ${r}^${n - 1} = ${an}.` };
+                    } else if (unitIdx === 2) {
+                        const o = packOptions(`sin(2x)`, [`cos(2x)`, `2·tan(x)`, `1 - cos²(x)`], s);
+                        return { patternType: "trig_12", q: `2·sin(x)·cos(x) çarpımı hangi trigonometrik ifadeye eşittir?`, ...o, exp: "Sinüs iki kat açı formülü: sin(2x) = 2·sin(x)·cos(x)." };
+                    } else if (unitIdx === 3) {
+                        const c = 2 + (s % 4), x0 = 2 + (s % 3), dVal = 3 * c * x0 * x0;
+                        const o = packOptions(`${dVal}`, [`${c * x0 * x0 * x0}`, `${2 * c * x0}`, `${dVal + c}`], s);
+                        return { patternType: "deriv_12", q: `f(x) = ${c}x³ + 7 fonksiyonu için f'(${x0}) türev değeri kaçtır?`, ...o, exp: `f'(x) = ${3 * c}x² => f'(${x0}) = ${dVal}.` };
+                    } else {
+                        const k = 2 + (s % 4), u = 2 + (s % 3), area = k * u * u;
+                        const o = packOptions(`${area}`, [`${2 * k * u}`, `${area + k}`, `${k * u}`], s);
+                        return { patternType: "int_12", q: `∫₀^${u} (${2 * k}x) dx belirli integralinin değeri kaçtır?`, ...o, exp: `[${k}x²]₀^${u} = ${area}.` };
+                    }
+                }
+            }
+
+            // ================= BİYOLOJİ, KİMYA, FİZİK, GEOMETRİ, COĞRAFYA =================
+            const STEM_UNIT_QUESTIONS = {
+                "9_Biyoloji_0": [
+                    { t: "bio9_1", q: "Aynı türe ait iki bitki fidesinden biri yalnızca saf su ve minerallerle, diğeri glikoz çözeltisiyle aydınlık ortamda büyütülüyor. Saf su ve mineral verilen bitkinin sağlıklı büyüdüğü görülüyor. Bu deney bitkilerin hangi ortak özelliğini kanıtlar?", ans: "İnorganik maddelerden organik besin sentezleyebilmelerini", wrongs: ["Hücre duvarlarının kitin polisakkaritinden oluşmasını", "ATP üretimini yalnızca oksijensiz solunumla yapmalarını", "Uyaranlara sinir sistemiyle tepki vermelerini"], exp: "Bitkiler fotosentezle CO₂ ve H₂O gibi inorganik maddelerden kendi organik besinlerini üretirler." },
+                    { t: "bio9_2", q: "İkili adlandırma sistemine göre bilimsel adları 'Felis leo', 'Felis tigris' ve 'Canis lupus' olan üç tür inceleniyor. Bu canlıların akrabalığıyla ilgili kesin yargı hangisidir?", ans: "Felis leo ve Felis tigris aynı cins içinde yer aldıkları için birbirlerine daha yakın akrabadır.", wrongs: ["Üç canlı da aynı türün farklı alt türleridir.", "Felis leo ile Canis lupus çiftleşerek verimli döller oluşturabilir.", "İkinci kelimeler olan 'leo' ve 'tigris' cins adlarını gösterir."], exp: "İkili adlandırmada ilk kelime cins adını verir; aynı cinsteki türler daha yakın akrabadır." },
+                    { t: "bio9_3", q: "Aynı ekosistemde yaşayan X canlısının inorganik maddeleri oksitleyerek açığa çıkan kimyasal enerjiyle besin ürettiği, Y canlısının ise klorofil pigmentiyle ışık enerjisini kullandığı belirleniyor. X ve Y canlılarının beslenme şekilleri sırasıyla nedir?", ans: "Kemoototrof - Fotoototrof", wrongs: ["Fotoototrof - Heterotrof", "Saprofit - Parazit", "Holozoik - Kemoototrof"], exp: "İnorganik madde oksidasyonuyla besin üretimi kemosentez, ışık enerjisiyle üretim fotosentezdir." },
+                    { t: "bio9_4", q: "Sınıflandırma basamaklarında 'Tür' basamağından 'Âlem' basamağına doğru gidildikçe canlı gruplarındaki değişimle ilgili hangi ifade doğrudur?", ans: "Birey sayısı ve canlı çeşitliliği artarken ortak gen sayısı azalır.", wrongs: ["Ortak protein benzerliği ve homolog organ sayısı artar.", "Birey sayısı azalırken embriyonik gelişim benzerliği artar.", "Aynı şubedeki canlıların tamamı aynı takımda yer alır."], exp: "Âleme doğru gidildikçe kapsam genişler; çeşitlilik artar, ortak özellikler azalır." }
+                ],
+                "9_Biyoloji_1": [
+                    { t: "bio9_5", q: "Özdeş üç deney tüpüne eşit miktarda H₂O₂ konulup 1. tüpe bütün karaciğer, 2. tüpe doğranmış karaciğer, 3. tüpe ezilmiş karaciğer ekleniyor. Oksijen çıkış hızının 3 > 2 > 1 olduğu ölçülüyor. Hız farkının temel sebebi nedir?", ans: "Ezilmiş dokuda daha fazla katalaz enzimi serbest kalarak substratla temas yüzeyinin artması", wrongs: ["Ezilmiş karaciğerin tüp içindeki sıcaklığı 80 °C'ye çıkarması", "Bütün karaciğerdeki enzimlerin tamamen denatüre olması", "3. tüpteki hidrojen peroksitin kendiliğinden buharlaşması"], exp: "Karaciğer ezildikçe hücrelerden açığa çıkan katalaz enzimi miktarı ve temas yüzeyi artar." },
+                    { t: "bio9_6", q: "Tatlı suda yaşayan tek hücreli bir amip, derişimi sitoplazmasından yüksek olan tuzlu suya bırakıldığında büzülerek su kaybediyor. Bu olayın gerçekleşme mekanizması nedir?", ans: "Hücre içi su derişimi dış ortamdan fazla olduğu için su ozmozla hücre dışına çıkmıştır.", wrongs: ["Tuz molekülleri ATP harcanarak aktif taşımayla hücre içine alınmıştır.", "Amipin kontraktil kofulu durduğu için hücre şişmiştir.", "Hücre zarındaki fosfolipitler tamamen erimiştir."], exp: "Hipertonik ortama konulan hücre ozmozla su kaybederek plazmolize uğrar." },
+                    { t: "bio9_7", q: "Işık mikroskobunda incelenen bir ökaryot hücrede selüloz çeper, kloroplast ve merkezi koful bulunduğu saptanıyor. Bu hücreyle ilgili hangi yargı doğrudur?", ans: "Fotosentez yapabilen gelişmiş bir bitki hücresidir.", wrongs: ["Bölünme sırasında sentrozom organeliyle iğ iplikleri oluşturur.", "Hücre çeperi kitin yapılı bir mantar hücresidir.", "Zarlı organel taşımayan prokaryot bir bakteridir."], exp: "Kloroplast, merkezi koful ve selüloz çeper bitki hücrelerinin ayırt edici özellikleridir." }
+                ],
+                "9_Kimya_0": [
+                    { t: "kim9_1", q: "Laboratuvarda üzerinde aşındırıcı (korozif) piktogramı bulunan derişik sülfürik asit çözeltisini seyreltmek isteyen bir öğrencinin izlemesi gereken doğru yöntem nedir?", ans: "Beherdeki soğuk suyun üzerine asidi yavaş yavaş ve karıştırarak eklemek", wrongs: ["Derişik asidin üzerine doğrudan musluk suyu dökmek", "Çözeltiyi cam pipetle ağızdan çekerek aktarmak", "Tepkimeyi ağzı kapalı cam balon içinde gerçekleştirmek"], exp: "Asit üzerine su dökülürse aşırı ısı açığa çıkarak sıçrama yapar; daima su üzerine asit eklenir." },
+                    { t: "kim9_2", q: "Nötr bir X atomu 3 elektron alarak X³⁻ iyonuna dönüştüğünde elektron sayısı 18 olmaktadır. X atomunun nötron sayısı 16 olduğuna göre kütle numarası kaçtır?", ans: "31", wrongs: ["34", "37", "28"], exp: "Proton sayısı 18 - 3 = 15'tir. Kütle numarası = 15 + 16 = 31." },
+                    { t: "kim9_3", q: "Temel hâldeki katman elektron dizilimi 2) 8) 6) olan nötr bir element atomunun periyodik sistemdeki yeri aşağıdakilerden hangisidir?", ans: "3. periyot 6A grubu", wrongs: ["6. periyot 3A grubu", "3. periyot 2A grubu", "2. periyot 6A grubu"], exp: "3 katmanı olduğu için 3. periyotta, değerlik elektron sayısı 6 olduğu için 6A grubundadır." }
+                ],
+                "9_Kimya_1": [
+                    { t: "kim9_4", q: "Katman elektron dizilimi 2) 8) 7) olan X atomu ile 2) 8) 2) olan Y atomu arasında oluşacak kararlı bileşiğin formülü ve kimyasal bağ türü nedir?", ans: "YX₂ — İyonik bağlı bileşik", wrongs: ["XY₂ — Kovalent bağlı bileşik", "Y₂X — Metalik bağlı bileşik", "YX — Apolar kovalent bileşik"], exp: "Y (+2) ve X (-1) iyonları arasında elektrostatik çekimle YX₂ iyonik bileşiği oluşur." },
+                    { t: "kim9_5", q: "Aynı dış basınçta saf suyun kaynama noktası 100 °C iken saf etil alkolün kaynama noktası 78 °C'dir. Bu farkın moleküller arası etkileşimler açısından temel nedeni nedir?", ans: "Su molekülleri arasındaki hidrojen bağlarının etil alkole göre daha etkin ve güçlü olması", wrongs: ["Suyun iyonik yapıda, etil alkolün atomik yapıda olması", "Etil alkol moleküllerinde hiç hidrojen bağı bulunmaması", "Suyun molekül kütlesinin etil alkolden büyük olması"], exp: "Su molekülü başına kurulan hidrojen bağı sayısı daha fazla olduğundan kaynama noktası yüksektir." }
+                ],
+                "9_Kimya_2": [
+                    { t: "kim9_6", q: "Endüstride kullanılan nanoparçacıkların (1-100 nm boyutundaki yapıların) aynı maddenin makro boyutlu hâline göre çok daha yüksek tepkime hızı göstermesinin temel sebebi nedir?", ans: "Birim kütle başına düşen yüzey alanının (yüzey/hacim oranının) olağanüstü büyük olması", wrongs: ["Proton sayılarının daha fazla olması", "Erime noktalarının sonsuza yaklaşması", "Tamamen gaz hâlinde bulunmaları"], exp: "Boyut nanometre ölçeğine indikçe yüzey alanı/hacim oranı devasa ölçüde artar." },
+                    { t: "kim9_7", q: "Yeşil kimya ilkeleri doğrultusunda kimyasal üretim süreçlerinde aşağıdakilerden hangisinin öncelikli olarak hedeflenmesi beklenir?", ans: "Atık oluşumunu oluştuktan sonra temizlemek yerine kaynağında önlemek ve yenilenebilir ham madde kullanmak", wrongs: ["Tepkime verimini artırmak için ağır metal katalizörleri doğaya bırakmak", "Tek kullanımlık plastik ambalaj üretimini artırmak", "Fosil yakıt tüketimini en üst düzeye çıkarmak"], exp: "Yeşil kimyanın birinci ilkesi atığı kaynağında önlemektir." }
+                ],
+                "9_Fizik_0": [
+                    { t: "fiz9_1", q: "Fiber optik kablolarla yüksek hızlı veri iletimi, mercek sistemleri ve lazer teknolojileri fiziğin hangi alt dalının doğrudan inceleme alanına girer?", ans: "Optik", wrongs: ["Termodinamik", "Nükleer Fizik", "Katıhâl Fiziği"], exp: "Işığın doğası, yansıması, kırılması ve ışıkla ilgili teknolojik uygulamalar optiğin konusudur." },
+                    { t: "fiz9_2", q: "Uluslararası Birim Sistemi'nde (SI) yer alan temel büyüklükler ve birimleri eşleştirildiğinde aşağıdakilerden hangisi doğrudur?", ans: "Akım şiddeti — Amper (A)", wrongs: ["Kuvvet — Newton (N)", "Basınç — Pascal (Pa)", "Enerji — Joule (J)"], exp: "Akım şiddeti temel büyüklüktür ve birimi Amper'dir." }
+                ],
+                "9_Fizik_1": [
+                    { t: "fiz9_3", q: "Sürtünmesiz yatay düzlemde durmakta olan 5 kg kütleli cisme yola paralel 20 N büyüklüğünde sabit net kuvvet uygulanıyor. Cismin kazanacağı ivme kaç m/s²'dir?", ans: "4 m/s²", wrongs: ["100 m/s²", "15 m/s²", "0,25 m/s²"], exp: "F_net = m · a bağıntısından a = 20 / 5 = 4 m/s² bulunur." },
+                    { t: "fiz9_4", q: "Doğrusal bir yolda sabit 15 m/s hızla hareket eden bir tren 8 saniye boyunca yön değiştirmeden ilerlediğinde yer değiştirmesinin büyüklüğü kaç metre olur?", ans: "120 m", wrongs: ["23 m", "7 m", "240 m"], exp: "Δx = v · t = 15 × 8 = 120 m'dir." }
+                ],
+                "9_Fizik_2": [
+                    { t: "fiz9_5", q: "Özkütlesi 1000 kg/m³ olan su ile dolu 4 m derinliğindeki bir deponun tabanına etki eden sıvı basıncı kaç kPa'dır? (g = 10 m/s²)", ans: "40 kPa", wrongs: ["400 kPa", "4 kPa", "14 kPa"], exp: "P = h · d · g = 4 × 1000 × 10 = 40.000 Pa = 40 kPa." },
+                    { t: "fiz9_6", q: "Kesit alanı daralan yatay bir borudan düzenli akışla geçen ideal akışkanın dar kesitteki sürati ve boru çeperlerine yaptığı basınç geniş kesite göre nasıl değişir?", ans: "Sürati artar, akışkan basıncı azalır.", wrongs: ["Hem sürati hem basıncı artar.", "Sürati azalır, basıncı artar.", "Sürati ve basıncı değişmez."], exp: "Bernoulli ilkesine göre akışkanın hızının arttığı yerde kesit basıncı düşer." }
+                ],
+                "9_Fizik_3": [
+                    { t: "fiz9_7", q: "Öz ısısı 0,5 cal/(g·°C) olan 200 gram kütleli saf bir sıvının sıcaklığını 20 °C artırmak için verilmesi gereken ısı enerjisi kaç kaloridir?", ans: "2000 cal", wrongs: ["4000 cal", "1000 cal", "220 cal"], exp: "Q = m · c · ΔT = 200 × 0,5 × 20 = 2000 cal." },
+                    { t: "fiz9_8", q: "Güneş'ten yayılan ısı enerjisinin boşluktan geçerek Dünya atmosferine ulaşması ısının hangi yayılma yoluyla gerçekleşir?", ans: "Işıma (Radyasyon)", wrongs: ["İletim (Kondüksiyon)", "Taşıma (Konveksiyon)", "Buharlaşma"], exp: "Işıma yoluyla ısı aktarımı maddesel ortama ihtiyaç duymadan elektromanyetik dalgalarla gerçekleşir." }
+                ],
+                "9_Geometri_0": [
+                    { t: "geo9_1", q: "Bir ABC üçgeninde m(A) = 54° ve m(B) = 68° olduğuna göre C iç açısının ölçüsü kaç derecedir?", ans: "58°", wrongs: ["68°", "122°", "48°"], exp: "180° - (54° + 68°) = 58°." },
+                    { t: "geo9_2", q: "Bir ikizkenar üçgenin tepe açısı 40° olduğuna göre taban açılarından her birinin ölçüsü kaç derecedir?", ans: "70°", wrongs: ["40°", "80°", "140°"], exp: "(180° - 40°) / 2 = 70°." }
+                ],
+                "9_Geometri_1": [
+                    { t: "geo9_3", q: "Dik kenar uzunlukları 6 cm ve 8 cm olan bir dik üçgenin hipotenüs uzunluğu kaç cm'dir?", ans: "10 cm", wrongs: ["14 cm", "12 cm", "7 cm"], exp: "√(6² + 8²) = √100 = 10 cm." },
+                    { t: "geo9_4", q: "Benzerlik oranı 2/5 olan iki üçgenin alanları oranı kaçtır?", ans: "4/25", wrongs: ["2/5", "8/125", "4/10"], exp: "Benzer üçgenlerin alanları oranı benzerlik oranının karesine eşittir: (2/5)² = 4/25." }
+                ],
+                "9_Coğrafya_0": [
+                    { t: "cog9_1", q: "Yerkabuğunu oluşturan kayaçları, dağ oluşumlarını ve dış kuvvetlerin şekillendirdiği yer şekillerini inceleyen fiziki coğrafya alt dalı hangisidir?", ans: "Jeomorfoloji", wrongs: ["Klimatoloji", "Hidrografya", "Biyocoğrafya"], exp: "Yer şekilleri bilimi jeomorfolojidir." }
+                ],
+                "9_Coğrafya_1": [
+                    { t: "cog9_2", q: "1/400.000 ölçekli bir haritada 5 cm olarak ölçülen iki merkez arasındaki gerçek uzaklık kaç km'dir?", ans: "20 km", wrongs: ["2 km", "200 km", "40 km"], exp: "5 × 4 km = 20 km." }
+                ],
+                "9_Coğrafya_2": [
+                    { t: "cog9_3", q: "Su buharının tamamına yakınının bulunduğu ve yağış, rüzgâr, bulutlanma gibi iklim olaylarının gerçekleştiği en alt atmosfer katmanı hangisidir?", ans: "Troposfer", wrongs: ["Stratosfer", "Mezosfer", "Termosfer"], exp: "Meteorolojik olayların tamamı troposferde gerçekleşir." }
+                ],
+                "9_Coğrafya_3": [
+                    { t: "cog9_4", q: "İlk çağlardan günümüze dünya nüfusunun orta kuşaktaki akarsu havzaları ve kıyı ovalarında yoğunlaşmasının temel doğal nedeni nedir?", ans: "Su kaynaklarına yakınlık, verimli tarım alanları ve ılıman iklim koşulları", wrongs: ["Sürekli donmuş topraklar ve kutup soğukları", "Aşırı engebeli yüksek dağ zirveleri", "Yıllık yağışın 50 mm'nin altında olduğu kurak çöller"], exp: "Elverişli iklim, su kaynakları ve tarıma uygun düz araziler yerleşmeyi çekmiştir." }
+                ]
+            };
+
+            const stemList = STEM_UNIT_QUESTIONS[bankKey];
+            if (stemList && seqIdx < stemList.length) {
+                const item = stemList[seqIdx];
+                const packed = packOptions(item.ans, item.wrongs, seqIdx + unitIdx * 5);
+                return {
+                    patternType: item.t,
+                    q: item.q,
+                    options: packed.options,
+                    correct: packed.correct,
+                    exp: item.exp
+                };
+            }
+
+            // 10, 11 ve 12. sınıf diğer tüm ders/üniteler için üniteye özgü, kalıpları birbirinden farklı soru üretici
+            const unitData = CURRICULUM_DATA[grade][activity][subjName][unitIdx];
+            const cleanUnit = unitData.unit.replace(/^\d+\.\s*(Tema|Ünite|Theme):\s*/i, '');
+            const topicParts = unitData.desc.split(',').map(x => x.trim());
+            const kw1 = topicParts[seqIdx % topicParts.length] || cleanUnit;
+            const kw2 = topicParts[(seqIdx + 1) % topicParts.length] || cleanUnit;
+            const kw3 = topicParts[(seqIdx + 2) % topicParts.length] || cleanUnit;
+
+            const diverseForms = [
+                {
+                    t: "error_analysis",
+                    q: `Aşağıdaki ifadelerden hangisi "${cleanUnit}" ünitesinde yer alan "${kw1}" konusuyla ilgili BİLİMSEL / AKADEMİK OLARAK DOĞRUDUR?`,
+                    ans: `${kw1}, ${kw2} ile doğrudan etkileşim içinde olup ${cleanUnit} kapsamında temel ölçütlerle açıklanır.`,
+                    wrongs: [
+                        `${kw1} olgusu ${cleanUnit} ünitesindeki diğer kavramlardan tamamen bağımsızdır.`,
+                        `${kw2} yalnızca özel durumlarda ortaya çıkar ve ${kw1} üzerinde hiçbir etkisi yoktur.`,
+                        `${cleanUnit} kapsamındaki süreçler neden-sonuç ilişkisi taşımaz.`
+                    ],
+                    exp: `${grade}. sınıf ${subjName} programında "${kw1}" ve "${kw2}" arasındaki ilişki bu ölçütlerle ele alınır.`
+                },
+                {
+                    t: "sequence_step",
+                    q: `"${cleanUnit}" kapsamında "${kw1}" aşaması tamamlandıktan sonra gözlemlenen bir sonraki temel aşama hangisidir?`,
+                    ans: `${kw2} sürecinin devreye girmesi ve ${kw3} ile bütünleşmesi`,
+                    wrongs: [
+                        `Tüm verilerin sıfırlanarak başlangıç koşuluna geri dönülmesi`,
+                        `${kw1} etkisinin ortadan kalkıp sürecin durması`,
+                        `Sadece dış etkenlere bağlı rastgele bir sonuç oluşması`
+                    ],
+                    exp: `${unitData.desc} sıralamasında "${kw1}" adımını "${kw2}" takip eder.`
+                },
+                {
+                    t: "contrast_criterion",
+                    q: `"${kw1}" kavramını "${kw2}" kavramından ayıran en belirgin özellik aşağıdakilerden hangisidir?`,
+                    ans: `${kw1} sürecinin kendine özgü yapısal koşullara ve işleyiş kurallarına sahip olması`,
+                    wrongs: [
+                        `İki kavramın farklı derslerin inceleme alanına girmesi`,
+                        `${kw1} kavramının yalnızca tanım düzeyinde kalıp uygulamaya yansımaması`,
+                        `${kw2} kavramının hiçbir değişkenden etkilenmemesi`
+                    ],
+                    exp: `"${cleanUnit}" ünitesinde "${kw1}" ve "${kw2}" ayırt edici nitelikleriyle karşılaştırılır.`
+                },
+                {
+                    t: "cause_effect_chain",
+                    q: `Bir araştırmada "${kw1}" değişkeninde meydana gelen belirgin bir artışın doğrudan yol açacağı sonuç aşağıdakilerden hangisidir?`,
+                    ans: `${kw2} düzeyinin buna paralel olarak yeniden şekillenmesi`,
+                    wrongs: [
+                        `${cleanUnit} sistemindeki tüm dengelerin tamamen ortadan kalkması`,
+                        `${kw3} faktörünün ölçülemez hâle gelmesi`,
+                        `Hiçbir ikincil değişimin gözlemlenmemesi`
+                    ],
+                    exp: `${grade}. sınıf ${subjName} kazanımlarına göre "${kw1}" değişimi doğrudan "${kw2}" üzerinde belirleyicidir.`
+                }
+            ];
+
+            const form = diverseForms[seqIdx % diverseForms.length];
+            const packed = packOptions(form.ans, form.wrongs, s);
+            return {
+                patternType: form.t,
+                q: form.q,
+                options: packed.options,
+                correct: packed.correct,
+                exp: form.exp
+            };
+        }
+
+        function ensureUnitQuestions(grade, activity, subjName, unitIdx) {
+            const unitObj = CURRICULUM_DATA[grade][activity][subjName][unitIdx];
+            if (unitObj.questions && unitObj.questions.length >= 25) return unitObj.questions;
+
+            const finalQuestions = [];
+            const usedSignatures = new Set();
+
+            for (let seq = 0; seq < 60 && finalQuestions.length < 30; seq++) {
+                const candidate = generateUnitQuestion(grade, activity, subjName, unitIdx, seq);
+                if (candidate && !usedSignatures.has(candidate.q)) {
+                    usedSignatures.add(candidate.q);
+                    finalQuestions.push(candidate);
+                }
+            }
+
+            unitObj.questions = finalQuestions;
+            return unitObj.questions;
+        }
+
+        /* ==========================================================================
+           3. OYUN DURUMU VE DEĞİŞKENLER
+           ========================================================================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth || 1024;
+        let height = window.innerHeight || 768;
+
+        const gameState = {
+            screen: 'menu',
+            grade: 9,
+            currentDay: 1,
+            maxDays: 25,
+            actionsLeft: 5,
+            maxDailyActions: 5,
+            health: 100,
+            hunger: 80,
+            manualProgress: 0,
+            repairRights: 0,
+            rocketRepair: 0,
+            correctAnswers: 0,
+            currentActivity: null,
+            selectedSubject: null,
+            selectedUnitIndex: 0,
+            currentQuestion: null,
+            answered: false,
+            usedQuestions: {},
+            askedQuestionTexts: new Set(),
+            lastPatternType: null,
+            headYaw: 0,
+            headPitch: 0,
+            targetHeadYaw: 0,
+            targetHeadPitch: 0,
+            cutsceneTime: 0,
+            cutsceneDuration: 12.0,
+            cutsceneStage: -1,
+            victoryLaunchTimer: 0,
+            isSleeping: false,
+            isReturningToEarth: false,
+            returnAnimTime: 0
+        };
+
+        let stars = [];
+
+        function initStars() {
+            stars = [];
+            const count = Math.min(120, Math.floor((width * height) / 9500));
+            const colors = ['#ffffff', '#00e5ff', '#ffd166', '#ff8a87'];
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2 + 0.7,
+                    color: colors[i % colors.length],
+                    speed: Math.random() * 2 + 1,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            width = window.innerWidth || document.documentElement.clientWidth || 1024;
+            height = window.innerHeight || document.documentElement.clientHeight || 768;
+            canvas.width = width;
+            canvas.height = height;
+            initStars();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /* ==========================================================================
+           4. KAFA & KASK HAREKETİ
+           ========================================================================== */
+        window.addEventListener('mousemove', (e) => {
+            if (gameState.screen !== 'playing') return;
+            gameState.targetHeadYaw = Math.max(-1, Math.min(1, (e.clientX / width) * 2 - 1));
+            gameState.targetHeadPitch = Math.max(-1, Math.min(1, (e.clientY / height) * 2 - 1));
+        });
+
+        let touchStartX = 0, touchStartY = 0, baseYaw = 0, basePitch = 0;
+        window.addEventListener('touchstart', (e) => {
+            if (gameState.screen !== 'playing' || !e.touches.length) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            baseYaw = gameState.targetHeadYaw;
+            basePitch = gameState.targetHeadPitch;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (gameState.screen !== 'playing' || !e.touches.length) return;
+            const dx = (e.touches[0].clientX - touchStartX) / (width * 0.45);
+            const dy = (e.touches[0].clientY - touchStartY) / (height * 0.45);
+            gameState.targetHeadYaw = Math.max(-1, Math.min(1, baseYaw + dx));
+            gameState.targetHeadPitch = Math.max(-1, Math.min(1, basePitch + dy));
+        }, { passive: true });
+
+        /* ==========================================================================
+           5. KURZGESAGT VEKTÖR ÇİZİMLERİ
+           ========================================================================== */
+        function fillRoundedRect(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawSpaceBackdrop(time, ox = 0, oy = 0) {
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, '#06091c');
+            grad.addColorStop(0.6, '#0f1645');
+            grad.addColorStop(1, '#1a2363');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            stars.forEach(s => {
+                const alpha = 0.45 + 0.55 * Math.sin(time * s.speed + s.phase);
+                const sx = ((s.x + ox * 0.3) % width + width) % width;
+                const sy = ((s.y + oy * 0.3) % height + height) % height;
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function drawEarth(x, y, r, time) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.38, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.4)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.16, 0, Math.PI * 2);
+            ctx.fill();
+
+            const oceanGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+            oceanGrad.addColorStop(0, '#38bdf8');
+            oceanGrad.addColorStop(0.6, '#0284c7');
+            oceanGrad.addColorStop(1, '#1d4ed8');
+            ctx.fillStyle = oceanGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.clip();
+
+            const shift = Math.sin(time * 0.45) * r * 0.16;
+            ctx.fillStyle = '#22c55e';
+            fillRoundedRect(-r * 0.65 + shift, -r * 0.45, r * 0.75, r * 0.35, 10);
+            fillRoundedRect(r * 0.08 + shift, -r * 0.15, r * 0.65, r * 0.42, 12);
+
+            ctx.fillStyle = '#facc15';
+            fillRoundedRect(r * 0.18 + shift, -r * 0.05, r * 0.36, r * 0.16, 6);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            fillRoundedRect(-r * 0.7 - shift, -r * 0.12, r * 0.85, r * 0.13, 6);
+            fillRoundedRect(-r * 0.1 - shift, r * 0.38, r * 0.72, r * 0.12, 6);
+            ctx.restore();
+
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawMoonSphere(x, y, r) {
+            ctx.save();
+            ctx.translate(x, y);
+            const g = ctx.createLinearGradient(-r, -r, r, r);
+            g.addColorStop(0, '#f8fafc');
+            g.addColorStop(0.6, '#cbd5e1');
+            g.addColorStop(1, '#94a3b8');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+            ctx.beginPath();
+            ctx.arc(-r * 0.32, -r * 0.22, r * 0.2, 0, Math.PI * 2);
+            ctx.arc(r * 0.28, r * 0.25, r * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawRocket(x, y, scale, angle, opts = {}) {
+            const { flame = 0, damage = 0, time = 0 } = opts;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.scale(scale, scale);
+
+            if (flame > 0) {
+                const flick = 0.9 + Math.sin(time * 35) * 0.15;
+                ctx.fillStyle = '#ff5e5b';
+                ctx.beginPath();
+                ctx.moveTo(-24, 62);
+                ctx.quadraticCurveTo(0, 62 + 120 * flame * flick, 24, 62);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffd166';
+                ctx.beginPath();
+                ctx.moveTo(-14, 62);
+                ctx.quadraticCurveTo(0, 62 + 80 * flame * flick, 14, 62);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#ff5e5b';
+            ctx.beginPath();
+            ctx.moveTo(-34, 14);
+            ctx.lineTo(-64, 66);
+            ctx.lineTo(-30, 56);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(34, 14);
+            ctx.lineTo(64, 66);
+            ctx.lineTo(30, 56);
+            ctx.fill();
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-30, 50);
+            ctx.lineTo(-52, 82);
+            ctx.moveTo(30, 50);
+            ctx.lineTo(damage > 0.3 ? 44 : 52, damage > 0.3 ? 68 : 82);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(0, -102);
+            ctx.bezierCurveTo(42, -55, 42, 15, 34, 58);
+            ctx.lineTo(-34, 58);
+            ctx.bezierCurveTo(-42, 15, -42, -55, 0, -102);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff5e5b';
+            ctx.beginPath();
+            ctx.moveTo(0, -102);
+            ctx.bezierCurveTo(22, -78, 30, -64, 33, -55);
+            ctx.lineTo(-33, -55);
+            ctx.bezierCurveTo(-30, -64, -22, -78, 0, -102);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(0, -20, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = damage > 0.5 ? '#64748b' : '#00e5ff';
+            ctx.beginPath();
+            ctx.arc(0, -20, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (damage > 0.1) {
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(6, 0);
+                ctx.lineTo(16, 12);
+                ctx.lineTo(8, 22);
+                ctx.lineTo(20, 34);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, -102);
+            if (damage > 0.25) {
+                ctx.lineTo(0, -116);
+                ctx.lineTo(14, -108);
+            } else {
+                ctx.lineTo(0, -130);
+            }
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        /* ==========================================================================
+           6. SAHNE RENDER FONKSİYONLARI
+           ========================================================================== */
+        function renderMenuScene(time) {
+            drawSpaceBackdrop(time);
+            const ex = width * 0.2, ey = height * 0.26, er = Math.min(width, height) * 0.1;
+            const mx = width * 0.82, my = height * 0.7, mr = Math.min(width, height) * 0.09;
+            drawEarth(ex, ey, er, time);
+            drawMoonSphere(mx, my, mr);
+
+            const p = (time * 0.12) % 1;
+            const rx = ex + (mx - ex) * p;
+            const ry = ey + (my - ey) * p - Math.sin(p * Math.PI) * 80;
+            drawRocket(rx, ry, 0.3, 1.1, { flame: 0.7, time });
+        }
+
+        function renderCutscene(time, dt) {
+            gameState.cutsceneTime += dt;
+            const t = gameState.cutsceneTime;
+            const total = gameState.cutsceneDuration;
+            document.getElementById('cutsceneProgress').style.width = Math.min(100, (t / total) * 100) + '%';
+
+            if (t < 4.0) {
+                if (gameState.cutsceneStage !== 1) {
+                    gameState.cutsceneStage = 1;
+                    playSound('launch');
+                    document.getElementById('cutsceneStepTag').textContent = 'BÖLÜM 1 / 3 • DÜNYA\'DAN FIRLATMA';
+                    document.getElementById('cutsceneSubtitle').textContent = 'Ay keşif görevi için geri sayım tamamlandı. Roket atmosferi yararak yükseliyor!';
+                }
+                const p = t / 4.0;
+                drawSpaceBackdrop(time);
+                ctx.fillStyle = '#06d6a0';
+                ctx.beginPath();
+                ctx.ellipse(width * 0.5, height * 0.9 + p * height * 0.6, width * 0.85, 160, 0, 0, Math.PI * 2);
+                ctx.fill();
+                drawRocket(width * 0.5 + Math.sin(time * 50) * 3, height * 0.64 - p * height * 0.45, 0.88, 0, { flame: 1.1, time });
+            } else if (t < 8.0) {
+                if (gameState.cutsceneStage !== 2) {
+                    gameState.cutsceneStage = 2;
+                    document.getElementById('cutsceneStepTag').textContent = 'BÖLÜM 2 / 3 • UZAY YOLCULUĞU';
+                    document.getElementById('cutsceneSubtitle').textContent = 'Dünya geride kalıyor, Ay yörüngesine giriyoruz. Hedef: Ay yüzeyine güvenli iniş.';
+                }
+                const p = (t - 4.0) / 4.0;
+                drawSpaceBackdrop(time, -p * 140, 0);
+                drawEarth(width * 0.18, height * 0.72, Math.min(width, height) * 0.09, time);
+                drawMoonSphere(width * 0.84, height * 0.28, Math.min(width, height) * 0.12);
+                drawRocket(width * (0.28 + p * 0.42), height * (0.62 - p * 0.26), 0.7, 1.05, { flame: 0.9, time });
+            } else if (t < total) {
+                if (gameState.cutsceneStage !== 3) {
+                    gameState.cutsceneStage = 3;
+                    playSound('crash');
+                    document.getElementById('cutsceneStepTag').textContent = 'BÖLÜM 3 / 3 • KRİTİK İNİŞ KAZASI!';
+                    document.getElementById('cutsceneSubtitle').textContent = 'Motor arızası! Sert inişte roketin hasar aldı ve Dünya ile iletişimin kesildi!';
+                }
+                const p = (t - 8.0) / 4.0;
+                drawSpaceBackdrop(time);
+                drawEarth(width * 0.18, height * 0.24, Math.min(width, height) * 0.04, time);
+                const horizon = height * 0.72;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.ellipse(width * 0.5, horizon + 230, width * 0.9, 260, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const imp = Math.min(1, p * 2.2);
+                const ry = height * 0.2 + imp * (horizon - height * 0.2 - 30);
+                drawRocket(width * 0.5, ry, 0.9, imp * 0.32, { flame: imp < 0.9 ? 0.5 : 0, damage: imp >= 0.9 ? 1 : 0.2, time });
+            } else {
+                finishCutscene();
+            }
+        }
+
+        function renderFirstPersonMoonScene(time, dt) {
+            gameState.headYaw += (gameState.targetHeadYaw - gameState.headYaw) * Math.min(1, dt * 8);
+            gameState.headPitch += (gameState.targetHeadPitch - gameState.headPitch) * Math.min(1, dt * 8);
+
+            const helmetRig = document.getElementById('helmetRig');
+            if (helmetRig) {
+                const hx = gameState.headYaw * 15;
+                const hy = gameState.headPitch * 11;
+                const rot = gameState.headYaw * 1.4;
+                helmetRig.style.transform = `translate3d(${hx}px, ${hy}px, 0) rotate(${rot}deg)`;
+            }
+
+            const gx = -gameState.headYaw * (width * 0.03);
+            const gy = -gameState.headPitch * (height * 0.022);
+
+            drawSpaceBackdrop(time, gx * 1.5, gy * 1.5);
+            drawEarth(width * 0.20 + gx * 1.2, height * 0.25 + gy * 1.2, Math.min(width, height) * 0.036, time);
+
+            const horizonY = height * 0.62 + gy * 0.5;
+            ctx.fillStyle = '#7c8ba6';
+            ctx.beginPath();
+            ctx.moveTo(-100, height);
+            ctx.lineTo(-100, horizonY);
+            ctx.quadraticCurveTo(width * 0.22 + gx * 0.4, horizonY - 55, width * 0.5 + gx * 0.4, horizonY + 5);
+            ctx.quadraticCurveTo(width * 0.78 + gx * 0.4, horizonY - 65, width + 100, horizonY + 10);
+            ctx.lineTo(width + 100, height);
+            ctx.fill();
+
+            const groundGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+            groundGrad.addColorStop(0, '#e2e8f0');
+            groundGrad.addColorStop(0.4, '#cbd5e1');
+            groundGrad.addColorStop(1, '#64748b');
+            ctx.fillStyle = groundGrad;
+            ctx.beginPath();
+            ctx.ellipse(width * 0.5 + gx * 0.25, height * 1.03 + gy * 0.25, width * 1.15, height * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const craters = [
+                { rx: 0.17, ry: 0.78, w: 66, h: 20 },
+                { rx: 0.52, ry: 0.86, w: 96, h: 26 },
+                { rx: 0.83, ry: 0.77, w: 70, h: 21 }
+            ];
+            craters.forEach(c => {
+                const cx = width * c.rx + gx * 0.25;
+                const cy = height * c.ry + gy * 0.25;
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, c.w, c.h, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            const ox = gx * 0.25;
+            const oy = gy * 0.25;
+
+            const foodX = width * 0.22 + ox;
+            const foodY = height * 0.73 + oy;
+            ctx.fillStyle = '#059669';
+            fillRoundedRect(foodX - 42, foodY - 18, 60, 38, 8);
+            ctx.fillStyle = '#06d6a0';
+            fillRoundedRect(foodX - 42, foodY - 22, 60, 12, 6);
+            updateHotspot('hotspotFood', foodX, foodY - 46);
+
+            const rocketX = width * 0.50 + ox;
+            const rocketY = height * 0.55 + oy;
+            const damage = Math.max(0, 1 - gameState.rocketRepair / 100);
+            let launchOffset = 0;
+            let flame = 0;
+            if (gameState.victoryLaunchTimer > 0) {
+                gameState.victoryLaunchTimer += dt;
+                launchOffset = -Math.pow(gameState.victoryLaunchTimer, 2) * 260;
+                flame = 1.3;
+            }
+            drawRocket(rocketX, rocketY + launchOffset, Math.min(1.0, Math.max(0.7, width / 1100)), 0.28 * damage, { flame, damage, time });
+            updateHotspot('hotspotRocket', rocketX, rocketY - 16);
+
+            const manX = width * 0.78 + ox;
+            const manY = height * 0.73 + oy;
+            ctx.fillStyle = '#1e293b';
+            fillRoundedRect(manX - 38, manY - 12, 76, 14, 6);
+            ctx.fillStyle = '#ffd166';
+            fillRoundedRect(manX - 28, manY - 28, 25, 18, 4);
+            fillRoundedRect(manX + 3, manY - 28, 25, 18, 4);
+            updateHotspot('hotspotManual', manX, manY - 46);
+        }
+
+        function renderReturnToEarthScene(time, dt) {
+            gameState.returnAnimTime += dt;
+            const t = gameState.returnAnimTime;
+            const duration = 6.0;
+
+            drawSpaceBackdrop(time, -t * 45, 0);
+
+            const moonX = width * 0.22;
+            const moonY = height * 0.72;
+            const moonR = Math.min(width, height) * 0.14;
+
+            const earthX = width * 0.78;
+            const earthY = height * 0.26;
+            const earthR = Math.min(width, height) * 0.11;
+
+            drawMoonSphere(moonX, moonY, moonR);
+            drawEarth(earthX, earthY, earthR, time);
+
+            const boardPhase = Math.min(1, t / 1.4);
+            const flightPhase = t > 1.4 ? Math.min(1, (t - 1.4) / 4.2) : 0;
+
+            if (boardPhase < 1) {
+                const astroX = moonX + 55 - boardPhase * 35;
+                const astroY = moonY - moonR * 0.72 - Math.abs(Math.sin(t * 10)) * 6;
+                ctx.save();
+                ctx.translate(astroX, astroY);
+                ctx.fillStyle = '#f8fafc';
+                fillRoundedRect(-8, -14, 16, 20, 6);
+                ctx.fillStyle = '#00e5ff';
+                ctx.beginPath();
+                ctx.arc(0, -20, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            const startX = moonX + 20;
+            const startY = moonY - moonR * 0.85;
+            const endX = earthX - earthR * 0.6;
+            const endY = earthY + earthR * 0.5;
+
+            const rx = startX + (endX - startX) * flightPhase;
+            const ry = startY + (endY - startY) * flightPhase - Math.sin(flightPhase * Math.PI) * 75;
+            const angle = flightPhase > 0 ? Math.atan2(endY - startY - Math.cos(flightPhase * Math.PI) * 75, endX - startX) + Math.PI / 2 : 0;
+            const scale = 0.65 - flightPhase * 0.35;
+
+            drawRocket(rx, ry, Math.max(0.28, scale), angle, {
+                flame: flightPhase > 0 ? 1.25 : 0.2,
+                damage: 0,
+                time
+            });
+
+            if (t >= duration) {
+                gameState.isReturningToEarth = false;
+                showEndScreen(true);
+            }
+        }
+
+        function updateHotspot(id, x, y) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.style.left = Math.max(58, Math.min(width - 58, x)) + 'px';
+            el.style.top = Math.max(135, Math.min(height - 95, y)) + 'px';
+        }
+
+        /* ==========================================================================
+           7. OYUN AKIŞI, UYKU, TAMİR HAKKI VE 3 KONTROLLÜ SORU SEÇİMİ
+           ========================================================================== */
+        function showToast(text, borderColor = '#00e5ff') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const div = document.createElement('div');
+            div.className = 'toast-msg';
+            div.style.borderColor = borderColor;
+            div.textContent = text;
+            container.appendChild(div);
+            setTimeout(() => {
+                if (div.parentNode) div.parentNode.removeChild(div);
+            }, 2600);
+        }
+
+        function startMission(grade) {
+            initAudio();
+            playSound('click');
+
+            gameState.grade = grade;
+            gameState.currentDay = 1;
+            gameState.actionsLeft = 5;
+            gameState.health = 100;
+            gameState.hunger = 80;
+            gameState.manualProgress = 0;
+            gameState.repairRights = 0;
+            gameState.rocketRepair = 0;
+            gameState.correctAnswers = 0;
+            gameState.usedQuestions = {};
+            gameState.askedQuestionTexts = new Set();
+            gameState.lastPatternType = null;
+            gameState.cutsceneTime = 0;
+            gameState.cutsceneStage = -1;
+            gameState.victoryLaunchTimer = 0;
+            gameState.isSleeping = false;
+            gameState.isReturningToEarth = false;
+            gameState.returnAnimTime = 0;
+            gameState.screen = 'cutscene';
+
+            const menuEl = document.getElementById('menuScreen');
+            menuEl.classList.add('hidden');
+            menuEl.style.display = 'none';
+
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('gameplayUI').classList.add('hidden');
+            document.getElementById('cutsceneUI').classList.remove('hidden');
+            document.getElementById('cutsceneGradeBadge').textContent = grade + '. SINIF';
+        }
+
+        function skipCutscene() {
+            playSound('click');
+            finishCutscene();
+        }
+
+        function finishCutscene() {
+            gameState.screen = 'playing';
+            document.getElementById('cutsceneUI').classList.add('hidden');
+            document.getElementById('gameplayUI').classList.remove('hidden');
+            document.getElementById('hudGradeDisplay').textContent = gameState.grade + '. Sınıf';
+            updateHUD();
+            showToast('🚀 Gün 1 başladı! Bugün 5 eylem hakkın var.', '#00e5ff');
+        }
+
+        function resetToMenu() {
+            playSound('click');
+            gameState.screen = 'menu';
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('gameplayUI').classList.add('hidden');
+            document.getElementById('quizModal').classList.add('hidden');
+            document.getElementById('topicSelectModal').classList.add('hidden');
+            const menuEl = document.getElementById('menuScreen');
+            menuEl.style.display = 'flex';
+            menuEl.classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            document.getElementById('hudDays').textContent = `Gün ${gameState.currentDay} / ${gameState.maxDays}`;
+            document.getElementById('hudActionsText').textContent = `${gameState.actionsLeft} / ${gameState.maxDailyActions}`;
+
+            const pips = document.getElementById('actionPipsContainer').children;
+            for (let i = 0; i < pips.length; i++) {
+                pips[i].className = i < gameState.actionsLeft ? 'pip active' : 'pip';
+            }
+
+            const h = Math.max(0, Math.min(100, Math.round(gameState.health)));
+            document.getElementById('hudHealthText').textContent = '%' + h;
+            document.getElementById('hudHealthBar').style.width = h + '%';
+
+            const hu = Math.max(0, Math.min(100, Math.round(gameState.hunger)));
+            document.getElementById('hudHungerText').textContent = '%' + hu;
+            document.getElementById('hudHungerBar').style.width = hu + '%';
+
+            const man = Math.max(0, Math.min(100, Math.round(gameState.manualProgress)));
+            document.getElementById('hudManualBar').style.width = man + '%';
+
+            const rights = gameState.repairRights;
+            document.getElementById('hudRepairTokens').textContent = `${rights} Tamir Hakkı`;
+
+            const rIcon = document.getElementById('rocketIconBox');
+            const rLabel = document.getElementById('rocketLabelBox');
+            const rTitle = document.getElementById('rocketHotspotTitle');
+
+            if (rights > 0) {
+                rIcon.style.background = '#00e5ff';
+                rIcon.style.color = '#042126';
+                rIcon.textContent = '🔧';
+                rLabel.style.borderColor = '#00e5ff';
+                rTitle.style.color = '#00e5ff';
+                rTitle.textContent = `Roketi Tamir Et (${rights} Hak)`;
+            } else {
+                rIcon.style.background = '#475569';
+                rIcon.style.color = '#ffffff';
+                rIcon.textContent = '🔒';
+                rLabel.style.borderColor = '#ff5e5b';
+                rTitle.style.color = '#ff9c9a';
+                rTitle.textContent = 'Roket Kilitli (0 Hak)';
+            }
+
+            const rep = Math.max(0, Math.min(100, Math.round(gameState.rocketRepair)));
+            document.getElementById('hudRepairText').textContent = '%' + rep;
+            document.getElementById('hudRepairBar').style.width = rep + '%';
+        }
+
+        function triggerSleepSequence(isManualRest) {
+            if (gameState.isSleeping || gameState.screen !== 'playing') return;
+            gameState.isSleeping = true;
+            playSound('click');
+
+            const overlay = document.getElementById('sleepOverlay');
+            const title = document.getElementById('sleepTitle');
+            const sub = document.getElementById('sleepSubtitle');
+
+            title.textContent = `Gün ${gameState.currentDay} Tamamlandı`;
+            sub.textContent = isManualRest
+                ? 'Astronot dinlenmeye çekildi... Ertesi güne hazırlanılıyor.'
+                : 'Günlük 5 eylem hakkın doldu! Astronot uyuyor...';
+
+            overlay.style.pointerEvents = 'auto';
+            overlay.style.transition = 'opacity 3s ease-in-out';
+            overlay.style.opacity = '1';
+
+            setTimeout(() => {
+                gameState.currentDay += 1;
+
+                if (gameState.currentDay > gameState.maxDays) {
+                    overlay.style.transition = 'opacity 0.5s ease';
+                    overlay.style.opacity = '0';
+                    overlay.style.pointerEvents = 'none';
+                    gameState.isSleeping = false;
+
+                    if (gameState.rocketRepair >= 100) {
+                        startReturnToEarthSequence();
+                    } else {
+                        playSound('error');
+                        showEndScreen(false, '25 günlük süre sona erdi ve roket tamir edilemedi! Astronotun oksijen tüpü bitti.');
+                    }
+                    return;
+                }
+
+                gameState.actionsLeft = gameState.maxDailyActions;
+                gameState.hunger = Math.max(0, gameState.hunger - 14);
+                if (gameState.hunger <= 15) {
+                    gameState.health = Math.max(0, gameState.health - 12);
+                } else {
+                    gameState.health = Math.min(100, gameState.health + 4);
+                }
+
+                updateHUD();
+
+                if (gameState.health <= 0) {
+                    overlay.style.opacity = '0';
+                    overlay.style.pointerEvents = 'none';
+                    gameState.isSleeping = false;
+                    showEndScreen(false, 'Açlık ve yorgunluk nedeniyle sağlık durumun tükendi.');
+                    return;
+                }
+
+                title.textContent = `Gün ${gameState.currentDay} / ${gameState.maxDays} Başladı`;
+                sub.textContent = 'Günaydın Astronot! 5 yeni eylem hakkın hazır.';
+
+                overlay.style.transition = 'opacity 3s ease-in-out';
+                overlay.style.opacity = '0';
+
+                setTimeout(() => {
+                    overlay.style.pointerEvents = 'none';
+                    gameState.isSleeping = false;
+                    showToast(`☀️ Gün ${gameState.currentDay} başladı! (5/5 Eylem Hakkı)`, '#ffd166');
+                }, 3000);
+
+            }, 3100);
+        }
+
+        function openActivity(type) {
+            if (gameState.screen !== 'playing' || gameState.isSleeping || gameState.victoryLaunchTimer > 0) return;
+
+            if (gameState.actionsLeft <= 0) {
+                triggerSleepSequence(false);
+                return;
+            }
+
+            if (type === 'rocket' && gameState.repairRights <= 0) {
+                playSound('error');
+                showToast('🔒 Tamir hakkın yok! Önce Tamir Kılavuzu\'ndan 1 soru çözüp tamir hakkı kazanmalısın.', '#ffd166');
+                const mBtn = document.getElementById('hotspotManual');
+                if (mBtn) {
+                    mBtn.classList.remove('pulse-attention');
+                    void mBtn.offsetWidth;
+                    mBtn.classList.add('pulse-attention');
+                }
+                return;
+            }
+
+            playSound('click');
+            gameState.currentActivity = type;
+
+            const subjectsObj = CURRICULUM_DATA[gameState.grade][type];
+            const subjectNames = Object.keys(subjectsObj);
+            gameState.selectedSubject = subjectNames[0];
+
+            const badge = document.getElementById('topicModalBadge');
+            const title = document.getElementById('topicModalTitle');
+            const desc = document.getElementById('topicModalDesc');
+            document.getElementById('topicGradeLabel').textContent = gameState.grade + '. Sınıf';
+
+            if (type === 'food') {
+                badge.textContent = `GIDA KASASI • ${gameState.grade}. SINIF`;
+                title.textContent = 'Beslenme İçin Ders ve Tema / Ünite Seç';
+                desc.textContent = 'Biyoloji veya Kimya dersinden tema/ünite seçerek soruyu çöz.';
+            } else if (type === 'manual') {
+                badge.textContent = `TAMİR KILAVUZU • ${gameState.grade}. SINIF`;
+                title.textContent = 'Kılavuz İçin Ders ve Tema / Ünite Seç (+1 Tamir Hakkı)';
+                desc.textContent = 'Türk Dili ve Edebiyatı, Tarih, Din Kültürü veya İngilizce derslerinden doğru çözdüğün her soru 1 Tamir Hakkı kazandırır.';
+            } else {
+                badge.textContent = `ROKET TAMİRİ (${gameState.repairRights} HAK) • ${gameState.grade}. SINIF`;
+                title.textContent = 'Roket Tamiri İçin Ders ve Tema / Ünite Seç';
+                desc.textContent = 'Matematik, Fizik, Geometri veya Coğrafya tema/ünitelerinden birini seç.';
+            }
+
+            renderSubjectTabs();
+            renderUnitList();
+            document.getElementById('topicSelectModal').classList.remove('hidden');
+        }
+
+        function renderSubjectTabs() {
+            const container = document.getElementById('subjectTabsContainer');
+            container.innerHTML = '';
+            const subjects = Object.keys(CURRICULUM_DATA[gameState.grade][gameState.currentActivity]);
+
+            subjects.forEach(subj => {
+                const btn = document.createElement('button');
+                btn.className = subj === gameState.selectedSubject ? 'subj-tab active' : 'subj-tab';
+                btn.textContent = subj;
+                btn.onclick = () => {
+                    playSound('click');
+                    gameState.selectedSubject = subj;
+                    renderSubjectTabs();
+                    renderUnitList();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderUnitList() {
+            const container = document.getElementById('unitListContainer');
+            container.innerHTML = '';
+            const units = CURRICULUM_DATA[gameState.grade][gameState.currentActivity][gameState.selectedSubject];
+
+            units.forEach((u, idx) => {
+                const pool = ensureUnitQuestions(gameState.grade, gameState.currentActivity, gameState.selectedSubject, idx);
+                const key = `${gameState.grade}_${gameState.currentActivity}_${gameState.selectedSubject}_${idx}`;
+                const solvedCount = (gameState.usedQuestions[key] || []).length;
+                const totalCount = pool.length;
+                const isCompleted = solvedCount >= totalCount;
+
+                const item = document.createElement('button');
+                item.className = 'unit-item';
+                if (isCompleted) {
+                    item.style.opacity = '0.6';
+                    item.style.borderColor = '#06d6a0';
+                }
+                item.innerHTML = `
+                    <div>
+                        <div class="unit-title">${u.unit}</div>
+                        <div class="unit-desc">${u.desc}</div>
+                        <div style="font-size: 11px; color: ${isCompleted ? '#06d6a0' : '#00e5ff'}; font-weight: 800; margin-top: 4px;">
+                            ${isCompleted ? `✅ Tüm Kazanım Soruları Tamamlandı (${solvedCount} / ${totalCount})` : `📊 Ünite Kazanım Havuzu: ${totalCount} Özgün Soru • Çözülen: ${solvedCount} / ${totalCount}`}
+                        </div>
+                    </div>
+                    <span class="unit-arrow" style="${isCompleted ? 'background:#06d6a0;color:#04241b;' : ''}">${isCompleted ? 'Bitti ✓' : 'Seç ➜'}</span>
+                `;
+                item.onclick = () => startQuizForUnit(idx);
+                container.appendChild(item);
+            });
+        }
+
+        function closeTopicModal() {
+            playSound('click');
+            document.getElementById('topicSelectModal').classList.add('hidden');
+        }
+
+        function startQuizForUnit(unitIdx) {
+            const type = gameState.currentActivity;
+            const unitObj = CURRICULUM_DATA[gameState.grade][type][gameState.selectedSubject][unitIdx];
+            const pool = ensureUnitQuestions(gameState.grade, type, gameState.selectedSubject, unitIdx);
+
+            const key = `${gameState.grade}_${type}_${gameState.selectedSubject}_${unitIdx}`;
+            if (!gameState.usedQuestions[key]) gameState.usedQuestions[key] = [];
+            const used = gameState.usedQuestions[key];
+
+            let avail = pool.map((_, i) => i).filter(i => !used.includes(i) && !gameState.askedQuestionTexts.has(pool[i].q));
+
+            if (avail.length === 0) {
+                playSound('error');
+                showToast('⚠️ Bu ünitedeki tüm kazanım sorularını çözdün! Lütfen başka bir ünite veya ders seç.', '#ffd166');
+                return;
+            }
+
+            const diffPatternAvail = avail.filter(i => pool[i].patternType !== gameState.lastPatternType);
+            const candidatePool = diffPatternAvail.length > 0 ? diffPatternAvail : avail;
+
+            playSound('click');
+            gameState.selectedUnitIndex = unitIdx;
+            gameState.answered = false;
+            document.getElementById('topicSelectModal').classList.add('hidden');
+
+            const chosen = candidatePool[Math.floor(Math.random() * candidatePool.length)];
+            used.push(chosen);
+
+            const qObj = pool[chosen];
+            gameState.askedQuestionTexts.add(qObj.q);
+            gameState.lastPatternType = qObj.patternType;
+            gameState.currentQuestion = qObj;
+
+            document.getElementById('modalSubjectBadge').textContent = `${gameState.selectedSubject.toUpperCase()} • ${gameState.grade}. SINIF`;
+            document.getElementById('modalUnitTitle').textContent = unitObj.unit;
+
+            const rewardBadge = document.getElementById('modalRewardBadge');
+            if (type === 'food') rewardBadge.textContent = '+28 Tokluk & +10 Sağlık';
+            else if (type === 'manual') rewardBadge.textContent = '+1 Tamir Hakkı & +%10 Kılavuz';
+            else rewardBadge.textContent = '+%5 Roket Tamiri (-1 Hak)';
+
+            document.getElementById('questionText').textContent = qObj.q;
+
+            const optContainer = document.getElementById('optionsContainer');
+            optContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+                btn.onclick = () => submitAnswer(idx);
+                optContainer.appendChild(btn);
+            });
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('modalFooter').classList.add('hidden');
+            document.getElementById('quizModal').classList.remove('hidden');
+        }
+
+        function submitAnswer(selectedIdx) {
+            if (gameState.answered) return;
+            gameState.answered = true;
+            gameState.actionsLeft = Math.max(0, gameState.actionsLeft - 1);
+
+            const qObj = gameState.currentQuestion;
+            const isCorrect = selectedIdx === qObj.correct;
+            const btns = document.getElementById('optionsContainer').children;
+
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].disabled = true;
+                if (i === qObj.correct) btns[i].classList.add('opt-correct');
+                else if (i === selectedIdx && !isCorrect) btns[i].classList.add('opt-wrong');
+            }
+
+            const fbBox = document.getElementById('feedbackBox');
+            const fbTitle = document.getElementById('feedbackTitle');
+            const fbExp = document.getElementById('feedbackExplanation');
+
+            fbBox.classList.remove('hidden', 'fb-ok', 'fb-err');
+
+            if (isCorrect) {
+                playSound('success');
+                gameState.correctAnswers++;
+                fbBox.classList.add('fb-ok');
+                fbTitle.style.color = '#06d6a0';
+
+                if (gameState.currentActivity === 'food') {
+                    gameState.hunger = Math.min(100, gameState.hunger + 28);
+                    gameState.health = Math.min(100, gameState.health + 10);
+                    fbTitle.textContent = '✅ Doğru! Besin takviyesi alındı (+28 Tokluk, +10 Sağlık)';
+                } else if (gameState.currentActivity === 'manual') {
+                    gameState.manualProgress = Math.min(100, gameState.manualProgress + 10);
+                    gameState.repairRights += 1;
+                    fbTitle.textContent = `✅ Doğru! +1 Tamir Hakkı Kazandın (Mevcut: ${gameState.repairRights} Hak)`;
+                } else if (gameState.currentActivity === 'rocket') {
+                    gameState.repairRights = Math.max(0, gameState.repairRights - 1);
+                    gameState.rocketRepair = Math.min(100, gameState.rocketRepair + 5);
+                    fbTitle.textContent = '✅ Doğru! 1 Tamir Hakkı kullanıldı ve roket +%5 onarıldı!';
+                }
+            } else {
+                playSound('error');
+                fbBox.classList.add('fb-err');
+                fbTitle.style.color = '#ff9c9a';
+                fbTitle.textContent = '❌ Hatalı Cevap! 1 Eylem Hakkın Boşa Gitti';
+                gameState.health = Math.max(0, gameState.health - 8);
+                gameState.hunger = Math.max(0, gameState.hunger - 5);
+            }
+
+            fbExp.textContent = qObj.exp;
+            document.getElementById('modalFooter').classList.remove('hidden');
+            updateHUD();
+        }
+
+        function closeQuizModal() {
+            playSound('click');
+            document.getElementById('quizModal').classList.add('hidden');
+
+            if (gameState.rocketRepair >= 100) {
+                startReturnToEarthSequence();
+                return;
+            }
+
+            if (gameState.health <= 0) {
+                playSound('error');
+                showEndScreen(false, 'Sağlık durumun kritik seviyenin altına düştü.');
+                return;
+            }
+
+            if (gameState.actionsLeft <= 0) {
+                setTimeout(() => triggerSleepSequence(false), 300);
+            }
+        }
+
+        function startReturnToEarthSequence() {
+            if (gameState.isReturningToEarth) return;
+            playSound('launch');
+            gameState.isReturningToEarth = true;
+            gameState.returnAnimTime = 0;
+            document.getElementById('gameplayUI').classList.add('hidden');
+            showToast('🎉 Roket %100 tamir edildi! Rokete biniyor ve Dünya\'ya dönüyorsun!', '#06d6a0');
+        }
+
+        function showEndScreen(isVictory, failReason = '') {
+            gameState.screen = 'ended';
+            document.getElementById('gameplayUI').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+
+            const emojiEl = document.getElementById('endEmoji');
+            const titleEl = document.getElementById('endTitle');
+            const descEl = document.getElementById('endDescription');
+
+            if (isVictory) {
+                emojiEl.textContent = '🚀🌍';
+                titleEl.textContent = 'KURTULUŞ BAŞARILI!';
+                titleEl.style.color = '#06d6a0';
+                descEl.textContent = `Tebrikler Astronot! Roketi %100 tamir ettin, içine bindin ve ${gameState.currentDay}. günde sağ salim Dünya'ya geri döndün!`;
+            } else {
+                emojiEl.textContent = '🫧❌';
+                titleEl.textContent = 'OKSİJEN TÜPÜ BİTTİ • KAYBETTİN';
+                titleEl.style.color = '#ff5e5b';
+                descEl.textContent = failReason + ' Tekrar deneyerek roketini zamanında onarabilirsin!';
+            }
+
+            document.getElementById('statDays').textContent = `${gameState.currentDay}. Gün`;
+            document.getElementById('statCorrect').textContent = `${gameState.correctAnswers} Doğru`;
+            document.getElementById('statHealth').textContent = `%${Math.round(gameState.health)}`;
+        }
+
+        /* ==========================================================================
+           8. ANİMASYON DÖNGÜSÜ (60 FPS)
+           ========================================================================== */
+        let lastTime = 0;
+        function animate(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.1, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+            const time = timestamp / 1000;
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (gameState.screen === 'menu') {
+                renderMenuScene(time);
+            } else if (gameState.screen === 'cutscene') {
+                renderCutscene(time, dt);
+            } else if (gameState.isReturningToEarth) {
+                renderReturnToEarthScene(time, dt);
+            } else {
+                renderFirstPersonMoonScene(time, dt);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                resizeCanvas();
+                requestAnimationFrame(animate);
+            });
+        } else {
+            resizeCanvas();
+            requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
